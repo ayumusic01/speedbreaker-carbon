@@ -110,9 +110,18 @@ namespace install
                 "Edition for now (its case says Collector's Edition). Support for the standard edition is being "
                 "considered: see \"Which copy do I need?\" in the README, https://github.com/" SB_GITHUB_REPO
                 "#which-copy-do-i-need" },
+            { "Chinese (Traditional) Games on Demand edition", 4857856,
+                "2cea00bc26e56e64613f6b206c4b372032ca7218c32c87eae4bcf48d863889ae",
+                "This Games on Demand package is the Chinese (Traditional) localization of " SB_GAME_NAME ". "
+                "The installer can read GOD packages, but this build's recompiled code is for the USA Collector's "
+                "Edition's default.xex: a different executable has different code and data addresses, so its files "
+                "cannot run on this build. Playing this edition needs its own default.xex recompiled with "
+                "XenonRecomp; in the meantime Xenia can boot the GOD package directly." },
         };
         static_assert(s_unsupported[0].size != XexOf(usa::s_files)->size, "the standard edition's default.xex is not the CE's");
         static_assert(s_unsupported[0].sha256 != XexOf(usa::s_files)->sha256, "the standard edition's default.xex is not the CE's");
+        static_assert(s_unsupported[1].size != XexOf(usa::s_files)->size, "the Chinese edition's default.xex is not the CE's");
+        static_assert(s_unsupported[1].sha256 != XexOf(usa::s_files)->sha256, "the Chinese edition's default.xex is not the CE's");
         constexpr std::span<const KnownUnsupportedXex> s_unsupportedList = s_unsupported;
 #else
         constexpr std::span<const KnownUnsupportedXex> s_unsupportedList = {};

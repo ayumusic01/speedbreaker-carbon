@@ -106,10 +106,11 @@ namespace install
     // /Volumes/* except the startup disk on macOS). Only existing folders.
     std::vector<std::filesystem::path> DiscImageSearchFolders();
 
-    // .iso files of at least `minSize` bytes directly in each folder or one
-    // folder below it, that hold an XDVDFS game partition with a default.xex.
-    // Each costs a directory read and hashing default.xex (a few MB). Sorted:
-    // installable images first, then by path. Blocks; run it off the UI thread.
+    // .iso files of at least `minSize` bytes, and Games on Demand packages
+    // (a LIVE header with its <name>.data folder), directly in each folder or
+    // one folder below it, that hold a default.xex. Each costs a directory
+    // read and hashing default.xex (a few MB). Sorted: installable sources
+    // first, then by path. Blocks; run it off the UI thread.
     // On macOS, reading Desktop, Documents, Downloads or a removable volume
     // makes the system ask the user for permission the first time.
     std::vector<DiscImageCandidate> FindDiscImages(const std::vector<std::filesystem::path>& folders = DiscImageSearchFolders(),

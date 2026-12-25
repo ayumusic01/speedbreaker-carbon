@@ -157,7 +157,9 @@ namespace install
             if (!r.Ok())
                 return r;
             printf("Source: %s (%s, %zu files)\n", source->Path().string().c_str(),
-                source->Kind() == SourceKind::Image ? "disc image" : "folder", source->Files().size());
+                source->Kind() == SourceKind::Image ? "disc image"
+                : source->Kind() == SourceKind::God ? "Games on Demand package" : "folder",
+                source->Files().size());
             return {};
         }
 

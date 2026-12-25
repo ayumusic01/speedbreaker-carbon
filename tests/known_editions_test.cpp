@@ -1,7 +1,8 @@
 // Tests for the discs the installer knows by name but doesn't support
 // (install/manifest.h KnownUnsupportedForXex): an NFS: Carbon build names the
-// standard USA edition by its default.xex's size and SHA-256 (published disc
-// metadata; no dump of it here, and no stand-in file can have that hash), a
+// standard USA edition and the Chinese GOD edition by their default.xex's size
+// and SHA-256 (published disc metadata; no dump of them here, and no stand-in
+// file can have those hashes), a
 // Most Wanted build knows none. Built twice by ctest: known_editions_test
 // (Most Wanted) and known_editions_carbon_test (-DSB_GAME_CARBON). Given
 // installer.cpp (ctest passes it), it also checks that CheckGameVersion, the
@@ -25,6 +26,8 @@ namespace
 {
     constexpr uint64_t kStandardSize = 4861952;
     constexpr std::string_view kStandardSha = "947f95c7306eabf5bc72972938df57a922798bafbc02edf1a9107f0462c721e1";
+    constexpr uint64_t kChineseGodSize = 4857856;
+    constexpr std::string_view kChineseGodSha = "2cea00bc26e56e64613f6b206c4b372032ca7218c32c87eae4bcf48d863889ae";
 
     bool Has(std::string_view text, std::string_view what)
     {
@@ -35,7 +38,7 @@ namespace
     {
         const KnownUnsupportedXex* standard = KnownUnsupportedForXex(kStandardSize, kStandardSha);
 #ifdef SB_GAME_CARBON
-        CHECK(KnownUnsupportedXexes().size() == 1, "one known edition: %zu", KnownUnsupportedXexes().size());
+        CHECK(KnownUnsupportedXexes().size() == 2, "two known editions: %zu", KnownUnsupportedXexes().size());
         CHECK(standard != nullptr, "the standard USA edition by its default.xex");
         if (standard)
         {
@@ -61,6 +64,17 @@ namespace
             "the Collector's Edition's default.xex");
         CHECK(!KnownUnsupportedForXex(ce.size, ce.sha256), "the Collector's Edition is supported, not known-unsupported");
         CHECK(ManifestForXexHash(kStandardSha) == nullptr, "no manifest takes the standard edition");
+        const KnownUnsupportedXex* chinese = KnownUnsupportedForXex(kChineseGodSize, kChineseGodSha);
+        CHECK(chinese != nullptr, "the Chinese GOD edition by its default.xex");
+        if (chinese)
+        {
+            CHECK(chinese->name == "Chinese (Traditional) Games on Demand edition", "%.*s",
+                int(chinese->name.size()), chinese->name.data());
+            CHECK(Has(chinese->message, "GOD packages"), "says GOD packages are readable");
+            CHECK(Has(chinese->message, "XenonRecomp"), "names what supporting the edition requires");
+            CHECK(Has(chinese->message, "Xenia"), "names the alternative that can boot the package");
+        }
+        CHECK(!KnownUnsupportedForXex(kChineseGodSize + 4096, kChineseGodSha), "another Chinese edition size");
 #else
         // Most Wanted: none; its messages stay as they were.
         CHECK(KnownUnsupportedXexes().empty(), "Most Wanted knows no unsupported edition: %zu", KnownUnsupportedXexes().size());

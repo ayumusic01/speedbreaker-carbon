@@ -80,6 +80,24 @@ namespace install
         // cut short; beyond this, the directory is garbage.
         constexpr uint64_t kMaxDiscSize = 0x220000000;
 
+        // Games on Demand (SVOD): a 0xB000-byte LIVE header with a 0x24-byte
+        // SVOD device descriptor at 0x379, plus <header>.data/Data#### parts.
+        // Each part holds 0x1000-byte GDF image blocks: one 0x1000-byte top
+        // hash table, then one 0x1000-byte SHA-1 hash table before every group
+        // of 204 data blocks. The hash tree is integrity metadata; the files
+        // themselves are plain GDF data (which the installer verifies by their
+        // manifest SHA-256).
+        constexpr uint64_t kGodHeaderSize = 0xB000;
+        constexpr uint64_t kSvodBlock = 0x1000;
+        constexpr uint64_t kSvodHashesPerBlock = kSvodBlock / 20;       // 204
+        constexpr uint64_t kSvodTopHashes = (kSvodBlock - 36) / 20;     // 203
+        constexpr uint64_t kSvodDataBlockCapacity = kSvodTopHashes * kSvodHashesPerBlock; // 41412
+        constexpr uint64_t kSvodFullPartSize = (1 + kSvodTopHashes + kSvodDataBlockCapacity) * kSvodBlock;
+        constexpr uint8_t kSvodEnhancedGdf = 0x40;
+        constexpr uint32_t kGodContentType = 0x7000;
+        constexpr uint32_t kSvodVolumeType = 1;
+        constexpr uint32_t kMaxGodParts = 1024;
+
         constexpr size_t kHashChunk = 4 << 20;
 
         uint16_t Le16(const uint8_t* p)
@@ -95,6 +113,16 @@ namespace install
         uint32_t Be32(const uint8_t* p)
         {
             return uint32_t(p[0]) << 24 | uint32_t(p[1]) << 16 | uint32_t(p[2]) << 8 | uint32_t(p[3]);
+        }
+
+        uint64_t Be64(const uint8_t* p)
+        {
+            return uint64_t(Be32(p)) << 32 | Be32(p + 4);
+        }
+
+        uint32_t Be24(const uint8_t* p)
+        {
+            return uint32_t(p[0]) << 16 | uint32_t(p[1]) << 8 | uint32_t(p[2]);
         }
 
         std::string DisplayName(const fs::path& path)
@@ -230,31 +258,24 @@ namespace install
             return true;
         }
 
-        struct TreeWalk
+        // Reads the XDVDFS directory tree. A directory is a table of entries
+        // forming a binary tree: each entry holds dword offsets (within the
+        // table) of its left and right siblings, its data's sector and size,
+        // attributes and name. Shared by disc images and GOD packages, which
+        // hold the same filesystem at different physical offsets.
+        template <typename ReadFn>
+        Result WalkGdfTree(const ReadFn& read, uint64_t partition, uint64_t limit, uint32_t rootSector, uint32_t rootSize,
+            std::vector<DiscFile>& files, std::string& lostDirectory)
         {
-            const ImageFile& image;
-            uint64_t partition;
-            std::vector<DiscFile> files;
-            size_t entries = 0;
-            // The first directory whose table lies past the end of the image
-            // (a truncated copy): skipped, so what precedes the cut still lists.
-            std::string lostDirectory;
-
-            Result Corrupt(const std::string& detail) const
+            auto Corrupt = [](const std::string& detail)
             {
                 return Fail(Error::CorruptImage, "its directory is unreadable (" + detail + ")");
-            }
-
-            static std::string Shown(const std::string& prefix)
+            };
+            auto Shown = [](const std::string& prefix)
             {
                 return prefix.empty() ? "the root directory" : "directory \"" + prefix + "\"";
-            }
-
-            // Reads the directory tree. A directory is a table of entries
-            // forming a binary tree: each entry holds dword offsets (within the
-            // table) of its left and right siblings, its data's sector and size,
-            // attributes and name.
-            Result Walk(uint32_t rootSector, uint32_t rootSize)
+            };
+            size_t entries = 0;
             {
                 struct Directory
                 {
@@ -280,7 +301,7 @@ namespace install
                         return Corrupt(std::format("{} loops back to another directory", Shown(dir.prefix)));
                     if (dir.offset + dir.size > kMaxDiscSize)
                         return Corrupt(std::format("{} is at byte {}, past the end of any disc", Shown(dir.prefix), dir.offset));
-                    if (dir.offset + dir.size > image.size)
+                    if (dir.offset + dir.size > limit)
                     {
                         if (lostDirectory.empty())
                             lostDirectory = Shown(dir.prefix);
@@ -291,7 +312,7 @@ namespace install
 
                     table.resize(dir.size);
                     std::string error;
-                    if (!ReadExact(image.fd, 0, image.size, dir.offset, table.data(), table.size(), error))
+                    if (!read(dir.offset, table.data(), table.size(), error))
                         return Fail(Error::ReadError, "cannot read its directory: " + error);
 
                     visited.assign(dir.size / 4 + 1, false);
@@ -354,6 +375,25 @@ namespace install
                         return Corrupt("\"" + files[i].path + "\" is listed twice");
                 return {};
             }
+        }
+
+        struct TreeWalk
+        {
+            const ImageFile& image;
+            uint64_t partition;
+            std::vector<DiscFile> files;
+            size_t entries = 0;
+            // The first directory whose table lies past the end of the image
+            // (a truncated copy): skipped, so what precedes the cut still lists.
+            std::string lostDirectory;
+
+            Result Walk(uint32_t rootSector, uint32_t rootSize)
+            {
+                return WalkGdfTree([&](uint64_t offset, void* buffer, size_t size, std::string& error)
+                {
+                    return ReadExact(image.fd, 0, image.size, offset, buffer, size, error);
+                }, partition, image.size, rootSector, rootSize, files, lostDirectory);
+            }
         };
 
         bool HasMagicAt(const ImageFile& image, uint64_t offset)
@@ -378,8 +418,9 @@ namespace install
                 && memcmp(iso9660, "CD001", 5) == 0;
 
             if (!memcmp(head, "CON ", 4) || !memcmp(head, "LIVE", 4) || !memcmp(head, "PIRS", 4))
-                return Fail(Error::UnsupportedFormat, name + " is an Xbox 360 content package (Games on Demand or Xbox Live), "
-                    "not a disc image. Use an image of the game disc (.iso) or its extracted files.");
+                return Fail(Error::UnsupportedFormat, name + " is an Xbox 360 content package header, not a disc image. "
+                    "For a Games on Demand package, keep its <name>.data folder beside the header and select the header "
+                    "(or the folder holding both); for a disc, use an .iso or its extracted files.");
             if (!memcmp(head, "XEX2", 4))
                 return Fail(Error::NotADiscImage, name + " is an Xbox 360 executable. Choose the folder that holds the "
                     "extracted disc (default.xex, Movies and NFS), or a disc image.");
@@ -478,6 +519,312 @@ namespace install
                 return result;
             }
             return firstFailure.Ok() ? Unrecognized(*image, path) : firstFailure;
+        }
+
+        // Games on Demand (SVOD) packages.
+
+        struct GodPackage
+        {
+            std::vector<int> parts;         // Data0000, Data0001, ... (closed in ~GodPackage)
+            std::vector<uint64_t> partSizes;
+            uint64_t startBlock = 0;        // first GDF image block in the data region
+            uint64_t blockTotal = 0;        // 0x1000-byte data blocks across all parts
+            uint64_t imageSize = 0;         // logical GDF image size in bytes
+
+            GodPackage() = default;
+            GodPackage(const GodPackage&) = delete;
+            GodPackage& operator=(const GodPackage&) = delete;
+
+            ~GodPackage()
+            {
+                for (int fd : parts)
+                    if (fd >= 0)
+                        close(fd);
+            }
+
+            bool ReadPart(uint64_t part, uint64_t offset, void* buffer, size_t size, std::string& error) const
+            {
+                if (part >= parts.size())
+                {
+                    error = "the package is missing a data part";
+                    return false;
+                }
+                return ReadExact(parts[size_t(part)], 0, partSizes[size_t(part)], offset, buffer, size, error);
+            }
+
+            // Reads `size` bytes of the virtual GDF image starting at `offset`,
+            // skipping the hash blocks interleaved between groups of 204 data
+            // blocks. Reads never cross a group, so each one is a single pread.
+            bool ReadImage(uint64_t offset, void* buffer, size_t size, std::string& error) const
+            {
+                if (offset > imageSize || size > imageSize - offset)
+                {
+                    error = "the GDF image ends early (the package is truncated, or changed while being read)";
+                    return false;
+                }
+                auto out = static_cast<uint8_t*>(buffer);
+                size_t done = 0;
+                while (done < size)
+                {
+                    uint64_t at = offset + done;
+                    uint64_t imageBlock = at / kSvodBlock;
+                    if (imageBlock < startBlock)
+                    {
+                        error = "a GDF directory points before the image data";
+                        return false;
+                    }
+                    uint64_t dataBlock = imageBlock - startBlock;
+                    if (dataBlock >= blockTotal)
+                    {
+                        error = "the GDF image ends early (the package is truncated)";
+                        return false;
+                    }
+                    uint64_t part = dataBlock / kSvodDataBlockCapacity;
+                    uint64_t inPart = dataBlock % kSvodDataBlockCapacity;
+                    // One top hash block, then one hash block per 204-block group.
+                    uint64_t physical = (inPart + 2 + inPart / kSvodHashesPerBlock) * kSvodBlock + at % kSvodBlock;
+                    uint64_t groupEnd = (dataBlock / kSvodHashesPerBlock + 1) * kSvodHashesPerBlock * kSvodBlock;
+                    size_t n = size_t(std::min<uint64_t>(size - done, groupEnd - at));
+                    if (!ReadPart(part, physical, out + done, n, error))
+                        return false;
+                    done += n;
+                }
+                return true;
+            }
+        };
+
+        class GodReader : public FileReader
+        {
+        public:
+            GodReader(std::shared_ptr<const GodPackage> god, uint64_t offset, uint64_t size)
+                : god(std::move(god)), offset(offset), size(size)
+            {
+            }
+
+            bool Read(uint64_t at, void* buffer, size_t count, std::string& error) override
+            {
+                if (at > size || count > size - at)
+                {
+                    error = "read past the end of the file";
+                    return false;
+                }
+                return god->ReadImage(offset + at, buffer, count, error);
+            }
+
+        private:
+            std::shared_ptr<const GodPackage> god;
+            uint64_t offset, size;
+        };
+
+        class GodSource : public DiscSource
+        {
+        public:
+            GodSource(std::shared_ptr<const GodPackage> god, fs::path header, std::vector<DiscFile> list, bool cut)
+                : god(std::move(god))
+            {
+                kind = SourceKind::God;
+                path = std::move(header);
+                files = std::move(list);
+                truncated = cut;
+            }
+
+            std::unique_ptr<FileReader> Open(const DiscFile& file, std::string&) const override
+            {
+                return std::make_unique<GodReader>(god, file.offset, file.size);
+            }
+
+        private:
+            std::shared_ptr<const GodPackage> god;
+        };
+
+        Result OpenGod(const fs::path& headerPath, std::unique_ptr<DiscSource>& source, const OpenOptions& options)
+        {
+            std::string name = DisplayName(headerPath);
+            int fd = platform::OpenFile(headerPath, kReadOnce);
+            if (fd < 0)
+                return Fail(Error::NotFound, std::format("Cannot open {}: {}.", headerPath.string(), strerror(errno)),
+                    headerPath.string());
+            platform::FileInfo st;
+            if (platform::InfoOf(fd, st) != 0)
+            {
+                int error = errno;
+                close(fd);
+                return Fail(Error::ReadError, std::format("Cannot read {}: {}.", headerPath.string(), strerror(error)),
+                    headerPath.string());
+            }
+            uint64_t headerSize = st.size;
+            if (headerSize < 0x3A9 || headerSize > (1u << 20))
+            {
+                close(fd);
+                return Fail(Error::UnsupportedFormat, name + " has an invalid Games on Demand header.");
+            }
+            std::vector<uint8_t> header(static_cast<size_t>(headerSize), 0);
+            std::string error;
+            bool ok = ReadExact(fd, 0, headerSize, 0, header.data(), header.size(), error);
+            close(fd);
+            if (!ok)
+                return Fail(Error::ReadError, name + ": cannot read its header: " + error, headerPath.string());
+            if (memcmp(header.data(), "LIVE", 4) != 0 || Be32(header.data() + 0x344) != kGodContentType
+                || Be32(header.data() + 0x3A9) != kSvodVolumeType || header[0x379] != 0x24)
+                return Fail(Error::UnsupportedFormat, name + " is not a Games on Demand (SVOD) header.", headerPath.string());
+            if (header[0x391] & kSvodEnhancedGdf)
+                return Fail(Error::UnsupportedFormat, name + " uses the console's enhanced GDF layout. Convert it to an "
+                    ".iso or an iso2god-style GOD package first.", headerPath.string());
+
+            auto god = std::make_shared<GodPackage>();
+            god->startBlock = Be24(header.data() + 0x395);
+            god->blockTotal = Be24(header.data() + 0x392);
+            uint32_t partCount = Be32(header.data() + 0x39D);
+            uint64_t combinedSize = Be64(header.data() + 0x3A1);
+            if (partCount < 1 || partCount > kMaxGodParts || god->blockTotal < 1
+                || god->blockTotal > uint64_t(partCount) * kSvodDataBlockCapacity
+                || god->startBlock > 0x100000
+                || (god->startBlock + god->blockTotal) * kSvodBlock > kMaxDiscSize)
+                return Fail(Error::CorruptImage, name + " has an invalid SVOD data layout.", headerPath.string());
+            god->imageSize = (god->startBlock + god->blockTotal) * kSvodBlock;
+
+            fs::path dataDir = fs::path(headerPath.string() + ".data");
+            std::error_code ec;
+            if (!fs::is_directory(dataDir, ec))
+                return Fail(Error::MissingFile, name + " has no \"" + dataDir.filename().string() + "\" folder. "
+                    "Keep the GOD header and its .data folder together.", dataDir.string());
+
+            bool incomplete = false;
+            uint64_t totalSize = 0;
+            for (uint32_t i = 0; i < partCount; i++)
+            {
+                fs::path partPath = dataDir / std::format("Data{:04d}", i);
+                int pfd = platform::OpenFile(partPath, kReadOnce);
+                if (pfd < 0)
+                {
+                    if (!options.allowTruncated)
+                        return Fail(Error::TruncatedImage, name + " is incomplete: " + partPath.filename().string()
+                            + " is missing.", partPath.string());
+                    incomplete = true;
+                    break;
+                }
+                platform::FileInfo ps;
+                if (platform::InfoOf(pfd, ps) != 0)
+                {
+                    close(pfd);
+                    return Fail(Error::ReadError, std::format("Cannot read {}: {}.", partPath.string(), strerror(errno)),
+                        partPath.string());
+                }
+                uint64_t blocks = std::min<uint64_t>(god->blockTotal - uint64_t(i) * kSvodDataBlockCapacity,
+                    kSvodDataBlockCapacity);
+                uint64_t groups = (blocks + kSvodHashesPerBlock - 1) / kSvodHashesPerBlock;
+                uint64_t expected = (1 + groups + blocks) * kSvodBlock;
+                if (ps.size > kSvodFullPartSize || ps.size + kSvodBlock <= expected)
+                {
+                    close(pfd);
+                    if (!options.allowTruncated)
+                        return Fail(Error::TruncatedImage, std::format("{} is incomplete: {} is {} bytes, but should be "
+                            "at least {}. Copy the whole GOD package again.", name, partPath.filename().string(),
+                            ps.size, expected), partPath.string());
+                    incomplete = true;
+                    break;
+                }
+                totalSize += ps.size;
+                god->parts.push_back(pfd);
+                god->partSizes.push_back(ps.size);
+            }
+            if (!incomplete && totalSize != combinedSize)
+            {
+                if (totalSize < combinedSize && !options.allowTruncated)
+                    return Fail(Error::TruncatedImage, std::format("{} is incomplete: its data parts add up to {}, "
+                        "but the header expects {}.", name, FormatSize(totalSize), FormatSize(combinedSize)));
+                incomplete = true;
+            }
+
+            std::vector<DiscFile> list;
+            std::string lostDirectory;
+            const DiscFile* cut = nullptr;
+            Result r;
+            uint8_t descriptor[kSectorSize];
+            bool hasDescriptor = god->ReadImage(32 * kSectorSize, descriptor, sizeof(descriptor), error)
+                && memcmp(descriptor, kMagic, kMagicSize) == 0;
+            if (!hasDescriptor && !incomplete)
+                return Fail(Error::CorruptImage, name + " has no readable Xbox 360 game filesystem (GDF): " + error + ".",
+                    headerPath.string());
+            if (hasDescriptor)
+            {
+                r = WalkGdfTree([&](uint64_t offset, void* buffer, size_t size, std::string& readError)
+                {
+                    return god->ReadImage(offset, buffer, size, readError);
+                }, 0, god->imageSize, Le32(descriptor + 20), Le32(descriptor + 24), list, lostDirectory);
+                if (!r.Ok())
+                {
+                    r.message = name + " is damaged: " + r.message + ".";
+                    return r;
+                }
+                for (const DiscFile& f : list)
+                    if (f.offset + f.size > god->imageSize && (!cut || f.offset < cut->offset))
+                        cut = &f;
+            }
+            incomplete = incomplete || cut || !lostDirectory.empty();
+            if (incomplete)
+            {
+                r = Fail(Error::TruncatedImage, name + " is incomplete: " + (cut
+                    ? std::format("{} is cut off. ", cut->path)
+                    : std::format("its {} lies beyond the data. ", lostDirectory))
+                    + "Copy the whole GOD package again.", cut ? cut->path : std::string());
+                if (!options.allowTruncated || list.empty())
+                    return r;
+            }
+            source = std::make_unique<GodSource>(std::move(god), headerPath, std::move(list), incomplete);
+            return r;
+        }
+
+        // Finds the LIVE header in a folder holding a GOD package. Unlike an
+        // extracted disc (default.xex at its root), a GOD package is the pair
+        // <name> + <name>.data/.
+        Result FindGodHeader(const fs::path& dir, fs::path& header)
+        {
+            header.clear();
+            std::vector<fs::path> found;
+            std::error_code ec;
+            auto hidden = [](const fs::path& p)
+            {
+                std::string n = p.filename().string();
+                return !n.empty() && n[0] == '.';
+            };
+            for (fs::directory_iterator it(dir, fs::directory_options::skip_permission_denied, ec), end;
+                 !ec && it != end; it.increment(ec))
+            {
+                std::error_code fileEc;
+                if (!it->is_regular_file(fileEc) || hidden(it->path()))
+                    continue;
+                uint64_t size = it->file_size(fileEc);
+                if (fileEc || size < 0x3A9 || size > (1u << 20))
+                    continue;
+                std::error_code dataEc;
+                if (!fs::is_directory(fs::path(it->path().string() + ".data"), dataEc))
+                    continue;
+                int fd = platform::OpenFile(it->path(), kReadOnce);
+                if (fd < 0)
+                    continue;
+                char magic[4] = {};
+                std::string headerError;
+                bool live = ReadExact(fd, 0, size, 0, magic, sizeof(magic), headerError)
+                    && memcmp(magic, "LIVE", 4) == 0;
+                close(fd);
+                if (live)
+                    found.push_back(it->path());
+            }
+            if (ec && found.empty())
+                return Fail(Error::ReadError, std::format("Cannot read the folder {}: {}.", dir.string(), ec.message()), dir.string());
+            if (found.size() > 1)
+            {
+                std::sort(found.begin(), found.end());
+                std::string list;
+                for (const fs::path& p : found)
+                    list += (list.empty() ? "" : ", ") + DisplayName(p);
+                return Fail(Error::NotADiscImage, std::format("{} holds several Games on Demand packages ({}). "
+                    "Choose one of their header files.", dir.string(), list), dir.string());
+            }
+            if (!found.empty())
+                header = found[0];
+            return {};
         }
 
         // Extracted folders.
@@ -654,11 +1001,39 @@ namespace install
         if (ec)
             return Fail(Error::NotFound, std::format("Cannot open {}: {}.", path.string(), ec.message()), path.string());
         if (fs::is_directory(status))
+        {
+            // A GOD package is a header file plus its <name>.data folder;
+            // selecting either the folder around the pair or the header works.
+            fs::path header;
+            Result found = FindGodHeader(path, header);
+            if (!header.empty())
+                return OpenGod(header, source, options);
+            if (!found.Ok() && found.error == Error::NotADiscImage)
+                return found;
             return OpenFolder(path, source);
+        }
         if (!fs::is_regular_file(status))
             return Fail(Error::NotADiscImage, path.string() + " is not a file or folder.", path.string());
         if (PathEqualsIgnoreCase(path.filename().string(), "default.xex"))
             return OpenFolder(path.parent_path().empty() ? fs::path(".") : path.parent_path(), source);
+        // A GOD header is a small LIVE file with a sibling <name>.data folder.
+        {
+            platform::FileInfo st;
+            std::error_code dataEc;
+            if (platform::InfoOf(path, st) == 0 && st.size >= 0x3A9 && st.size <= (1u << 20)
+                && fs::is_directory(fs::path(path.string() + ".data"), dataEc))
+            {
+                char magic[4] = {};
+                std::string error;
+                int fd = platform::OpenFile(path, kReadOnce);
+                bool live = fd >= 0 && ReadExact(fd, 0, st.size, 0, magic, sizeof(magic), error)
+                    && memcmp(magic, "LIVE", 4) == 0;
+                if (fd >= 0)
+                    close(fd);
+                if (live)
+                    return OpenGod(path, source, options);
+            }
+        }
         return OpenImage(path, source, options);
     }
 

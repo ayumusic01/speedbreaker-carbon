@@ -138,6 +138,53 @@ namespace install
             candidate.status = opened.Ok() ? checked : opened;
             found.push_back(std::move(candidate));
         }
+
+        // Games on Demand packages: a small LIVE header plus <header>.data/.
+        // The scan stays cheap: only files that could be a GOD header and have
+        // a matching .data folder are opened, and OpenDiscSource only reads
+        // the header and the GDF directory tables (never the whole game).
+        void ConsiderGod(const fs::path& file, const Manifest& manifest,
+            std::set<fs::path>& seen, std::vector<DiscImageCandidate>& found)
+        {
+            std::error_code ec;
+            uint64_t size = fs::file_size(file, ec);
+            if (ec || size < 0x3A9 || size > (1u << 20))
+                return;
+            fs::path dataDir = fs::path(file.string() + ".data");
+            std::error_code dataEc;
+            if (!fs::is_directory(dataDir, dataEc))
+                return;
+#ifdef _WIN32
+            if (platform::IsCloudOnly(file))
+                return;
+#endif
+            fs::path key = fs::weakly_canonical(file, ec);
+            if (!seen.insert(ec ? file : key).second)
+                return;
+
+            std::unique_ptr<DiscSource> source;
+            Result opened = OpenDiscSource(file, source, { .allowTruncated = true });
+            if (!source || !source->Find("default.xex"))
+                return;
+
+            uint64_t bytes = 0;
+            for (fs::directory_iterator it(dataDir, fs::directory_options::skip_permission_denied, dataEc), end;
+                 !dataEc && it != end; it.increment(dataEc))
+            {
+                std::error_code partEc;
+                if (it->is_regular_file(partEc))
+                    bytes += it->file_size(partEc);
+            }
+            DiscImageCandidate candidate;
+            candidate.path = file;
+            candidate.size = bytes ? bytes : size;
+            XexIdentity identity;
+            Result checked = CheckGameVersion(*source, manifest, &identity);
+            candidate.titleId = identity.titleId;
+            candidate.xexMatches = checked.Ok();
+            candidate.status = opened.Ok() ? checked : opened;
+            found.push_back(std::move(candidate));
+        }
     }
 
     const Manifest* InstalledRegion(const std::filesystem::path& dir)
@@ -442,6 +489,7 @@ namespace install
                 else if (!filesListed && it->is_regular_file(typeEc))
                 {
                     Consider(path, minSize, manifest, seenFiles, found);
+                    ConsiderGod(path, manifest, seenFiles, found);
                 }
             }
         };

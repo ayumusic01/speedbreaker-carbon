@@ -186,6 +186,29 @@ The **USA Collector's Edition** of *Need for Speed: Carbon* for Xbox 360.
 - **The standard edition:** support for it is being considered, and depends on how many players
   want it. Say so on [its tracking issue](https://github.com/SpeedBreakerProject/speedbreaker-carbon/issues/1).
 
+#### Games on Demand (GOD) packages
+
+The installer also reads Xbox 360 **Games on Demand** packages directly, so a GOD dump of the
+USA Collector's Edition can be installed without converting it to an `.iso` first. Select the
+small `LIVE` header file (for example `D7216ACD838DD7E229C0`), or the folder that holds both the
+header and its `D7216ACD838DD7E229C0.data/` parts. `--find-images` finds them too. A GOD package
+of another edition is still refused by the executable check below, because the recompiled code
+matches one `default.xex` byte for byte — the container format and the game's executable version
+are separate questions.
+
+`scripts/god_extract.py` converts a GOD package into a raw XISO (`--iso`), an extracted game
+folder (`--extract`) or just `default.xex` (`--xex`), for example:
+
+```sh
+python3 scripts/god_extract.py /path/to/GOD --xex default.xex
+```
+
+That conversion does not change which edition's executable it is: the Chinese (Traditional)
+GOD package's `default.xex` (SHA-256 `2cea00bc26e56e64613f6b206c4b372032ca7218c32c87eae4bcf48d863889ae`)
+is a different binary from the USA Collector's Edition's, so this build cannot run it. Playing
+that edition requires recompiling its own `default.xex` with XenonRecomp and porting this build's
+hooks to its addresses; Xenia can boot GOD packages directly in the meantime.
+
 ### How to update
 
 - **Mac:** drag the new SpeedBreaker Carbon into Applications, choose **Replace**, then allow it

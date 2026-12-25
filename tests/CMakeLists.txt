@@ -394,6 +394,23 @@ if(WIN32)
         ARGS ${CMAKE_BINARY_DIR}/install_folder_scratch)  # not beside the test: that's its "own folder", refused
     target_link_libraries(install_folder_win_test PRIVATE shell32 ole32)
 endif()
+# Games on Demand (SVOD) packages read through OpenDiscSource, on a synthetic
+# package with a GDF directory tree and a file crossing a hash-block group.
+if(WIN32)
+    sb_test(god_source_test SOURCES ${RT}/install/placement.cpp ${RT}/install/installer.cpp ${RT}/install/locate.cpp
+        ${RT}/install/manifest.cpp ${RT}/install/result.cpp ${RT}/install/disc_source.cpp ${RT}/install/sha256.cpp
+        ${RT}/user/portable.cpp ${RT}/platform/win32/file_io.cpp ${RT}/platform/win32/folders.cpp
+        ARGS ${CMAKE_BINARY_DIR}/god_source_scratch)
+    target_link_libraries(god_source_test PRIVATE shell32 ole32)
+else()
+    sb_test(god_source_test SOURCES ${RT}/install/placement.cpp ${RT}/install/installer.cpp ${RT}/install/locate.cpp
+        ${RT}/install/manifest.cpp ${RT}/install/result.cpp ${RT}/install/disc_source.cpp ${RT}/install/sha256.cpp
+        ${RT}/user/portable.cpp ${RT}/platform/posix/file_io.cpp
+        ARGS ${CMAKE_BINARY_DIR}/god_source_scratch)
+    if(APPLE AND NOT IOS)
+        target_link_libraries(god_source_test PRIVATE "-framework CoreFoundation")
+    endif()
+endif()
 if(NOT WIN32)
     sb_test(install_folder_test SOURCES ${RT}/install/placement.cpp ${RT}/install/installer.cpp ${RT}/install/locate.cpp
         ${RT}/install/manifest.cpp ${RT}/install/result.cpp ${RT}/install/disc_source.cpp ${RT}/install/sha256.cpp

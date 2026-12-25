@@ -77,7 +77,9 @@ namespace install
 
         const char* What(const DiscSource& source)
         {
-            return source.Kind() == SourceKind::Image ? "This disc image" : "This folder";
+            return source.Kind() == SourceKind::Image ? "This disc image"
+                : source.Kind() == SourceKind::God ? "This Games on Demand package"
+                : "This folder";
         }
 
         bool WriteAll(int fd, const void* data, size_t size)

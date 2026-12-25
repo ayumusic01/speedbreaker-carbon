@@ -1,10 +1,12 @@
 // SpeedBreaker runtime. GPL-3.0-or-later (see COPYING).
 //
 // Where the installer copies the game from: an Xbox 360 disc image (.iso, an
-// XDVDFS game partition) or a folder holding an extracted disc. Both list
-// their files with disc-relative paths and read them in bounded chunks, so a
-// 7.8 GB image is never mapped or loaded whole (a Steam Deck has 16 GB of RAM
-// shared with the GPU, and the image may sit on an SD card or USB stick).
+// XDVDFS game partition), a Games on Demand package (a LIVE header plus its
+// <name>.data/Data#### parts, an SVOD container holding the same XDVDFS
+// filesystem), or a folder holding an extracted disc. All list their files
+// with disc-relative paths and read them in bounded chunks, so a 7.8 GB image
+// is never mapped or loaded whole (a Steam Deck has 16 GB of RAM shared with
+// the GPU, and the image may sit on an SD card or USB stick).
 //
 // Names keep the disc's case (Movies/ is lower case, NFS/ upper case). The
 // runtime doesn't care (vfs::Resolve matches case-insensitively), but it tries
@@ -34,6 +36,7 @@ namespace install
     {
         Image,
         Folder,
+        God,        // Games on Demand / SVOD package (header + <name>.data/)
     };
 
     class FileReader
@@ -52,8 +55,8 @@ namespace install
         virtual ~DiscSource() = default;
 
         SourceKind Kind() const { return kind; }
-        // The image file, or the folder that holds default.xex (possibly one
-        // level below the folder that was opened).
+        // The image file, the GOD header file, or the folder that holds
+        // default.xex (possibly one level below the folder that was opened).
         const std::filesystem::path& Path() const { return path; }
         // Every file, sorted by path; directories are implied by the paths.
         const std::vector<DiscFile>& Files() const { return files; }
@@ -84,11 +87,12 @@ namespace install
     };
 
     // Opens `path`: a disc image (XDVDFS game partition at offset 0, 0xFB20,
-    // 0x20600, 0x2080000 (XGD3) or 0xFD90000 (XGD2)), an extracted disc
-    // folder (default.xex at its root or one folder down; linked folders
-    // inside it are followed, each real folder once), or default.xex itself
-    // (meaning its folder). On failure `source` is null, except as
-    // OpenOptions::allowTruncated describes.
+    // 0x20600, 0x2080000 (XGD3) or 0xFD90000 (XGD2)), a Games on Demand
+    // package (its LIVE header file, or the folder holding the header and its
+    // <name>.data/ parts), an extracted disc folder (default.xex at its root
+    // or one folder down; linked folders inside it are followed, each real
+    // folder once), or default.xex itself (meaning its folder). On failure
+    // `source` is null, except as OpenOptions::allowTruncated describes.
     Result OpenDiscSource(const std::filesystem::path& path, std::unique_ptr<DiscSource>& source, const OpenOptions& options = {});
 
     // Streams a file through SHA-256 in fixed-size chunks.
