@@ -6,6 +6,7 @@
 // (scripts/gen_import_stubs.py).
 #include <stdafx.h>
 #include <kernel/overlapped.h>
+#include <kernel/xlanguage.h>
 #include <cpu/ppc_context.h>
 #include <cpu/guest_thread.h>
 #include <cpu/guest_time.h>
@@ -98,7 +99,7 @@ uint32_t XamShowDeviceSelectorUI
 
 uint32_t XGetLanguage()
 {
-    return 1; // XC_LANGUAGE_ENGLISH (TODO: setting)
+    return kernel::kXLanguage;
 }
 
 uint32_t XGetAVPack()
@@ -173,7 +174,7 @@ uint32_t ExGetXConfigSetting(uint16_t Category, uint16_t Setting, void* Buffer, 
 
                 // XCONFIG_USER_LANGUAGE
                 case 0x0009:
-                    data[0] = ByteSwap(1u); // English (TODO: setting)
+                    data[0] = ByteSwap(kernel::kXLanguage);
                     break;
 
                 // XCONFIG_USER_VIDEO_FLAGS

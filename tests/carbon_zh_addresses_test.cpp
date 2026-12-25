@@ -8,6 +8,7 @@
 #include <game/carbon/guest_addresses.h>
 #include <game/carbon/split_screen.h>
 #include <apu/ea_cpu_budget.h>
+#include <kernel/xlanguage.h>
 
 #include <cstdio>
 #include <cstring>
@@ -161,6 +162,7 @@ namespace
 
 int main(int argc, char** argv)
 {
+    Check(kernel::kXLanguage == 8, "the Chinese build reports XLanguage kTChinese (8)");
     if (argc != 4)
     {
         fprintf(stderr, "usage: carbon_zh_addresses_test <ppc-carbon-zh> <carbon_zh.toml> <guest_addresses.h>\n");
