@@ -167,7 +167,7 @@ unpack() {
   tar -xf "$archive" -C "$dest"
   set -- "$dest"/*
   [ $# -eq 1 ] && [ -d "$1" ] || { echo "build_deps.sh: $archive doesn't hold one folder" >&2; exit 1; }
-  find "$1" -type f -exec stat -f %m {} + | sort -n | tail -1 > "$1.epoch"
+  find "$1" -type f -print | while IFS= read -r f; do stat -f %m "$f"; done | sort -n | tail -1 > "$1.epoch"
   [ -s "$1.epoch" ] || { echo "build_deps.sh: no files in $archive" >&2; exit 1; }
   echo "$1"
 }

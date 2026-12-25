@@ -165,6 +165,9 @@ GAMES = {
     'carbon': {'name': 'SpeedBreaker Carbon', 'id': 'local.speedbreaker.SpeedBreakerCarbon',
                'file': 'SpeedBreaker-Carbon', 'icon': 'AppIcon-carbon.png',
                'trademarks': 'Need for Speed and Need for Speed Carbon are trademarks of Electronic Arts'},
+    'carbon_zh': {'name': 'SpeedBreaker Carbon ZH', 'id': 'local.speedbreaker.SpeedBreakerCarbonZH',
+               'file': 'SpeedBreaker-Carbon-ZH', 'icon': 'AppIcon-carbon.png',
+               'trademarks': 'Need for Speed and Need for Speed Carbon are trademarks of Electronic Arts'},
 }
 
 
