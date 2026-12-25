@@ -545,13 +545,15 @@ static void DiskRules(const fs::path& root, const char* argv0)
 #if defined(__APPLE__)
     // Hidden files only, with macOS's "deny delete" for everyone (as fresh
     // ~/Music and ~/Pictures have): Install can't move it aside, so a subfolder.
+    // Call /bin/chmod explicitly: +a/-N are macOS extensions that a shim or
+    // coreutils chmod earlier in PATH may reject ("bad mode '+a'").
     Write(root / "acl/.localized", "");
-    if (system(("chmod +a 'group:everyone deny delete' '" + (root / "acl").string() + "'").c_str()) == 0)
+    if (system(("/bin/chmod +a 'group:everyone deny delete' '" + (root / "acl").string() + "'").c_str()) == 0)
     {
         c = CheckPickedFolder(root / "acl", manifest);
         CHECK(c.result.Ok() && c.subfolder == SubfolderReason::KeptInPlace && c.gameDir == root / "acl" / sub,
             "hidden files, deny delete: subfolder: %s %s", c.gameDir.c_str(), c.result.message.c_str());
-        system(("chmod -N '" + (root / "acl").string() + "'").c_str());
+        system(("/bin/chmod -N '" + (root / "acl").string() + "'").c_str());
     }
     else
         CHECK(false, "couldn't set an ACL on %s", (root / "acl").c_str());
