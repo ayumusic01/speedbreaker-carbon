@@ -205,9 +205,11 @@ python3 scripts/god_extract.py /path/to/GOD --xex default.xex
 
 That conversion does not change which edition's executable it is: the Chinese (Traditional)
 GOD package's `default.xex` (SHA-256 `2cea00bc26e56e64613f6b206c4b372032ca7218c32c87eae4bcf48d863889ae`)
-is a different binary from the USA Collector's Edition's, so this build cannot run it. Playing
-that edition requires recompiling its own `default.xex` with XenonRecomp and porting this build's
-hooks to its addresses; Xenia can boot GOD packages directly in the meantime.
+is a different binary from the USA Collector's Edition's, so the released build cannot run it.
+The repository also carries a separate **Chinese GOD build** (`-DSB_GAME=carbon_zh`) that
+recompiles that `default.xex` and translates the runtime's hooks to its addresses; see
+[Building the Chinese GOD edition](#building-the-chinese-god-edition). The released binaries
+remain the USA Collector's Edition; Xenia can boot the GOD package directly in the meantime.
 
 ### How to update
 
@@ -660,8 +662,8 @@ and system software, its GPU, its XMA audio and its controllers.
 
 - **One engine, two games.** This repository is SpeedBreaker's whole tree: the runtime is shared
   with SpeedBreaker for Most Wanted, and each game's own fixes are hooks in its own folder
-  (`runtime/game/carbon/` for Carbon). A build is for one game (`-DSB_GAME=carbon` or `mw`), and
-  only that game's hooks are compiled in.
+  (`runtime/game/carbon/` for Carbon). A build is for one game (`-DSB_GAME=carbon`,
+  `-DSB_GAME=carbon_zh` or `mw`), and only that game's hooks are compiled in.
 - **Graphics:** a Vulkan renderer that translates the Xenos GPU's commands and shaders. On a Mac it
   runs on Metal through MoltenVK.
 - **Platform layer:** SDL3 for windows, input and audio. The installer, the settings menu and the
@@ -782,6 +784,36 @@ image.
 The same tree builds SpeedBreaker for Most Wanted: `-DSB_GAME=mw` (the default) in another build
 folder, from `ppc/`, which `config/nfsmw.toml` makes from Most Wanted's own `default.xex` in
 `game/files`. Its README is in the [SpeedBreaker repository](https://github.com/SpeedBreakerProject/speedbreaker).
+
+#### Building the Chinese GOD edition
+
+The Chinese (Traditional) Games on Demand release (title `454107EC`, media `45552D17`) has its
+own `default.xex`, so it needs its own recompilation. `config/carbon_zh/` and
+`runtime/install/manifest_carbon_zh.inc` are in the tree; the game files and generated C++ come
+from your GOD package. After `scripts/setup_tools.sh`, from the repository root:
+
+```sh
+# Export the executable from the GOD package (--extract / --iso export the whole disc too).
+mkdir -p game-carbon-zh/files
+python3 scripts/god_extract.py /path/to/GOD --xex game-carbon-zh/files/default.xex
+shasum -a 256 game-carbon-zh/files/default.xex
+# must print 2cea00bc26e56e64613f6b206c4b372032ca7218c32c87eae4bcf48d863889ae
+
+mkdir -p ppc-carbon-zh
+tools/XenonRecomp/build/XenonRecomp/XenonRecomp config/carbon_zh/carbon_zh.toml tools/XenonRecomp/XenonUtils/ppc_context.h
+
+cmake -S . -B build/zh -G Ninja -DCMAKE_BUILD_TYPE=Release -DSB_GAME=carbon_zh \
+  -DCMAKE_C_COMPILER=/opt/homebrew/opt/llvm/bin/clang \
+  -DCMAKE_CXX_COMPILER=/opt/homebrew/opt/llvm/bin/clang++
+ninja -C build/zh SpeedBreaker
+```
+
+(Add the same `-DCMAKE_PREFIX_PATH` / `-DFFMPEG_XMA` flags as in step 3 if you built the
+dependencies separately.) `runtime/game/carbon/guest_addresses.h` maps the Carbon runtime's hook
+symbols and guest addresses to this executable; `-DSB_TESTS=ON` adds
+`carbon_zh_addresses_test`, which checks them against the generated code and the config. The
+installer reads the GOD package directly (select its `LIVE` header or the folder holding the
+header and its `.data/` parts) and checks it against `manifest_carbon_zh.inc`.
 
 #### 4. Package it (optional)
 

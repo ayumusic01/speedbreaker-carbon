@@ -3,13 +3,15 @@ user's disc against (relative path, size, SHA-256 of every file).
 
     python3 scripts/gen_install_manifest.py game/files
     SB_GAME=carbon python3 scripts/gen_install_manifest.py game-carbon/files
+    SB_GAME=carbon_zh python3 scripts/gen_install_manifest.py --json god_files.json \
+        --xex game-carbon-zh/files/default.xex
     python3 scripts/gen_install_manifest.py --tsv files.tsv --xex default.xex \
         --config config/nfsmw-pal-es.toml -o runtime/install/manifest_pal_es.inc
 
 SB_GAME (or --game) picks the game: mw (default) writes manifest.inc from
 config/nfsmw.toml's default.xex, carbon writes manifest_carbon.inc from
-config/carbon/carbon.toml's; a Carbon build (-DSB_GAME=carbon) compiles the
-second.
+config/carbon/carbon.toml's, carbon_zh writes manifest_carbon_zh.inc from
+config/carbon_zh/carbon_zh.toml's; the two Carbon builds compile their own.
 
 Run it over a known-good extracted dump (extract-xiso output), or over a list
 of the disc's files (--tsv: path, size, SHA-256 per line, tab-separated, as a
@@ -26,6 +28,7 @@ older manifest stop counting as valid (FindGameInstall) whenever it changes.
 """
 import argparse
 import hashlib
+import json
 import os
 import pathlib
 import re
@@ -36,6 +39,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 GAMES = {
     'mw': ('config/nfsmw.toml', 'runtime/install/manifest.inc'),
     'carbon': ('config/carbon/carbon.toml', 'runtime/install/manifest_carbon.inc'),
+    'carbon_zh': ('config/carbon_zh/carbon_zh.toml', 'runtime/install/manifest_carbon_zh.inc'),
 }
 FORMAT = 1                        # bump if the meaning of the entries changes
 MARKER = '.nfsmw-install'         # written by the installer; not a disc file
@@ -82,19 +86,31 @@ def main():
                     help='the game the manifest is for (default: $SB_GAME, else mw)')
     ap.add_argument('-o', '--out', type=pathlib.Path, help='default: the game\'s runtime/install/manifest*.inc')
     ap.add_argument('--tsv', type=pathlib.Path, help="the disc's file list (path, size, SHA-256) instead of game_dir")
-    ap.add_argument('--xex', type=pathlib.Path, help="with --tsv: the disc's default.xex (for its title ID)")
+    ap.add_argument('--json', type=pathlib.Path, help="a GOD extraction's file list JSON, with path/size/sha256 entries")
+    ap.add_argument('--xex', type=pathlib.Path, help="with --tsv or --json: the disc's default.xex (for its title ID)")
     ap.add_argument('--config', type=pathlib.Path,
-                    help="the XenonRecomp config naming the default.xex SHA-256 (default: the game's, "
-                    'config/nfsmw.toml or config/carbon/carbon.toml)')
+                    help="the XenonRecomp config naming the default.xex SHA-256 (default: the game's)")
     ap.add_argument('--expect-xex', help='required default.xex SHA-256 (default: from --config)')
     args = ap.parse_args()
     config, out = GAMES[args.game]
     args.out = args.out or ROOT / out
     args.config = args.config or ROOT / config
-    if bool(args.tsv) == bool(args.game_dir):
-        ap.error('give an extracted disc folder or --tsv, not both')
-    if args.tsv and not args.xex:
-        ap.error('--tsv needs --xex')
+    if sum(bool(x) for x in (args.game_dir, args.tsv, args.json)) != 1:
+        ap.error('give an extracted disc folder, --tsv or --json, exactly one')
+    if (args.tsv or args.json) and not args.xex:
+        ap.error('--tsv/--json needs --xex')
+
+    if args.json:
+        data = json.loads(args.json.read_text())
+        entries = sorted((f['path'], int(f['size']), f['sha256'].lower()) for f in data['files'])
+        for rel, _, h in entries:
+            if not re.fullmatch(r'[\x21-\x7e ]+', rel) or '"' in rel or '\\' in rel or rel.startswith('.'):
+                sys.exit(f'unexpected characters in {rel!r}')
+            if not re.fullmatch(r'[0-9a-f]{64}', h):
+                sys.exit(f'{rel}: {h!r} is not a SHA-256')
+        if hashlib.sha256(args.xex.read_bytes()).hexdigest() != dict((r, x) for r, _, x in entries).get('default.xex'):
+            sys.exit(f'{args.xex} is not the default.xex the list names')
+        return write(args, entries, args.xex)
 
     if args.tsv:
         entries = []

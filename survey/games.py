@@ -87,6 +87,37 @@ GAMES = {
             0x8237ED98: 0x28,
         },
     ),
+    # NFS: Carbon Chinese (Traditional) GOD edition (title 454107EC, media
+    # 45552D17), default.xex SHA-256 2cea00bc...
+    'carbon_zh': dict(
+        config='config/carbon_zh/carbon_zh.toml',
+        switch_tables='config/carbon_zh/switch_tables.toml',
+        switch_tables_inline='config/carbon_zh/switch_tables_inline.toml',
+        survey='game-carbon-zh/survey',
+        ppc='ppc-carbon-zh',
+        text=(0x82110000, 0x82B35A64),
+        pdata=(0x820C9400, 0x82105840),
+        data=[(0x82000600, 0x820C928C), (0x82B40000, 0x8301DDF0)],
+        drop=set(),
+        add=[
+            # The same two byte-offset tables as Carbon USA, shifted -0x120.
+            dict(base=0x8268BDB4, r=3, labels=[
+                0x8268BDDC, 0x8268BDEC, 0x8268BDF4, 0x8268BE04, 0x8268BE0C, 0x8268BE14,
+                0x8268BE1C, 0x8268BE14, 0x8268BE1C, 0x8268BE24, 0x8268BE24, 0x8268BE44,
+                0x8268BE44, 0x8268BE2C, 0x8268BE24, 0x8268BE44, 0x8268BE44, 0x8268BE3C,
+                0x8268BDE4, 0x8268BE2C, 0x8268BDFC, 0x8268BE44, 0x8268BE34, 0x8268BE44,
+                0x8268BE44, 0x8268BE4C, 0x8268BDDC, 0x8268BDDC, 0x8268BDDC, 0x8268BDDC,
+                0x8268BDDC, 0x8268BDDC]),
+            dict(base=0x826F8624, r=10, labels=[
+                0x826F864C, 0x826F8658, 0x826F8664, 0x826F8670, 0x826F867C, 0x826F8688,
+                0x826F8694, 0x826F86A0, 0x826F86B0, 0x826F864C, 0x826F864C, 0x826F864C,
+                0x826F864C, 0x826F864C, 0x826F864C, 0x826F864C]),
+        ],
+        manual_bounds={
+            0x8222ECC8: 0x10,
+            0x8237ED60: 0x28,
+        },
+    ),
 }
 
 NAME = os.environ.get('SB_GAME', 'mw')

@@ -67,15 +67,18 @@ endif()
 # The game a build is for, one per build folder (-DSB_GAME=...):
 #   mw      NFS: Most Wanted (USA): ppc/ from config/nfsmw.toml, the hooks in
 #           runtime/game/*.cpp
-#   carbon  NFS: Carbon Collector's Edition (USA): ppc-carbon/ from
-#           config/carbon/carbon.toml, the hooks in runtime/game/carbon/
-# The engine (runtime/ but its game hooks) is the same for both. A game's
+#   carbon     NFS: Carbon Collector's Edition (USA): ppc-carbon/ from
+#              config/carbon/carbon.toml, the hooks in runtime/game/carbon/
+#   carbon_zh  NFS: Carbon Chinese (Traditional) Games on Demand edition:
+#              ppc-carbon-zh/ from config/carbon_zh/carbon_zh.toml, the same
+#              hooks translated by runtime/game/carbon/guest_addresses.h
+# The engine (runtime/ but its game hooks) is the same for all. A game's
 # hooks replace recompiled functions by guest address, so a build compiles
 # only its own game's: another game's would hook whatever is at the address.
-set(SB_GAME "mw" CACHE STRING "The game: mw (NFS: Most Wanted) or carbon (NFS: Carbon)")
-set_property(CACHE SB_GAME PROPERTY STRINGS mw carbon)
-if(NOT SB_GAME MATCHES "^(mw|carbon)$")
-    message(FATAL_ERROR "SB_GAME=${SB_GAME}: mw or carbon")
+set(SB_GAME "mw" CACHE STRING "The game: mw, carbon or carbon_zh")
+set_property(CACHE SB_GAME PROPERTY STRINGS mw carbon carbon_zh)
+if(NOT SB_GAME MATCHES "^(mw|carbon|carbon_zh)$")
+    message(FATAL_ERROR "SB_GAME=${SB_GAME}: mw, carbon or carbon_zh")
 endif()
 message(STATUS "SpeedBreaker game: ${SB_GAME}")
 
@@ -89,7 +92,7 @@ message(STATUS "SpeedBreaker game: ${SB_GAME}")
 # (runtime/CMakeLists.txt).
 set(SB_VERSION_MW 0.2.1)
 set(SB_VERSION_CARBON 0.1.4)
-if(SB_GAME STREQUAL "carbon")
+if(SB_GAME MATCHES "^carbon")
     set(SB_VERSION ${SB_VERSION_CARBON})
 else()
     set(SB_VERSION ${SB_VERSION_MW})

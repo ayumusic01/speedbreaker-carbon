@@ -39,7 +39,8 @@ namespace install
         constexpr const char* kGameName = SB_GAME_NAME;
         // The releases the compiled-in manifests were generated from: Most
         // Wanted's (config/nfsmw.toml, config/nfsmw-pal-es.toml), or NFS:
-        // Carbon's one (game/game_info.h, config/carbon/carbon.toml).
+        // Carbon's USA Collector's Edition (config/carbon/carbon.toml) or
+        // Chinese GOD edition (config/carbon_zh/carbon_zh.toml).
 #ifdef SB_GAME_CARBON
         constexpr const char* kReleases = SB_GAME_RELEASE;
         constexpr const char* kReleasesAre = "is";

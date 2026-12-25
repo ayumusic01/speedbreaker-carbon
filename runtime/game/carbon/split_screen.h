@@ -32,12 +32,13 @@
 // tests/carbon_split_screen_test.cpp checks these facts against ppc-carbon/.
 #pragma once
 #include <cstdint>
+#include <game/carbon/guest_addresses.h>
 
 namespace game::carbon_split
 {
-    constexpr uint32_t kSplitFlag = 0x82C64320;  // byte: the store's key 3015
+    constexpr uint32_t kSplitFlag = CARBON_GUEST(0x82C64320);  // byte: the store's key 3015
     constexpr uint32_t kSplitKey = 3015;
-    constexpr uint32_t kRaceMode = 0x82C65418;   // word: 1 = two players (set as a race loads)
+    constexpr uint32_t kRaceMode = CARBON_GUEST(0x82C65418);   // word: 1 = two players (set as a race loads)
 
     // The game's test, on the byte (Set stores 0 or 1; anything else nonzero
     // reads as 1 too, as Get does).

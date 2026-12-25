@@ -91,9 +91,9 @@ namespace
     // time), for the quantiser's override. Main thread only.
     uint64_t s_givenSixtieths = 0;
     // The quantiser's call in the frame (sub_82452D78): its return address.
-    constexpr uint32_t kQuantiserCall = 0x82452DC4;
-    constexpr uint32_t kFrameTicks = 0x82C64F88;    // the frame's 1/3600 s ticks
-    constexpr uint32_t kFrameSeconds = 0x82C7ABCC;  // the frame's time, s (float)
+    constexpr uint32_t kQuantiserCall = CARBON_GUEST(0x82452DC4);
+    constexpr uint32_t kFrameTicks = CARBON_GUEST(0x82C64F88);    // the frame's 1/3600 s ticks
+    constexpr uint32_t kFrameSeconds = CARBON_GUEST(0x82C7ABCC);  // the frame's time, s (float)
 
     bool NearSixty(double vblankMs)
     {

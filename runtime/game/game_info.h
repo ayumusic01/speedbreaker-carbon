@@ -35,11 +35,19 @@
 #ifdef SB_GAME_CARBON
 #define SB_GAME_TITLE "NFS: Carbon"
 #define SB_GAME_NAME "Need for Speed: Carbon"
+#ifdef SB_GAME_CARBON_ZH
+#define SB_GAME_RELEASE "the Chinese (Traditional) Games on Demand edition for Xbox 360"
+#else
 #define SB_GAME_RELEASE "the USA Collector's Edition for Xbox 360"
+#endif
 #define SB_GAME_AUTO_RESOLUTION "Auto: from the screen and the GPU (1440p: 1.5x on an integrated GPU such as a Mac's, 2x on a dedicated one; a Steam Deck: its 1280x800)."
 #define SB_GAME_GAMMA_OFF "Off: the flatter picture, without the ramp."
 #define SB_GAME_UNSUPPORTED " Other editions of the game (its standard edition, other regions) aren't supported yet."
+#ifdef SB_GAME_CARBON_ZH
+#define SB_GAME_SUPPORTED_DISC "SpeedBreaker: Carbon supports the Chinese (Traditional) Games on Demand edition of Need for Speed: Carbon. Other editions aren't supported yet."
+#else
 #define SB_GAME_SUPPORTED_DISC "SpeedBreaker: Carbon supports the USA Collector's Edition of Need for Speed: Carbon. Other editions aren't supported yet."
+#endif
 #define SB_APP_NAME "SpeedBreaker: Carbon"
 #define SB_GITHUB_REPO "SpeedBreakerProject/speedbreaker-carbon"
 #define SB_FILE_PREFIX "speedbreaker-carbon"

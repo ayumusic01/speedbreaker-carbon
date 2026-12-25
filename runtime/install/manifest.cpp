@@ -5,8 +5,10 @@
 #include <cassert>
 #include <iterator>
 
-// Each game's disc (scripts/gen_install_manifest.py writes both).
-#ifdef SB_GAME_CARBON
+// Each game's disc (scripts/gen_install_manifest.py writes them).
+#ifdef SB_GAME_CARBON_ZH
+#define SB_MANIFEST_INC "manifest_carbon_zh.inc"
+#elif defined(SB_GAME_CARBON)
 #define SB_MANIFEST_INC "manifest_carbon.inc"
 #else
 #define SB_MANIFEST_INC "manifest.inc"
@@ -19,9 +21,9 @@ namespace install
         // One namespace per region: its files, then its MANIFEST_INFO.
 #define MANIFEST_INFO(version, titleId, count, bytes)
 #define MANIFEST_FILE(path, size, sha256) ManifestFile{ path, size, sha256 },
-        // A Carbon build (SB_GAME_CARBON) has one: its USA Collector's
-        // Edition (manifest_carbon.inc). The PAL (Spanish) disc is Most
-        // Wanted's.
+        // Each Carbon build has one: the USA Collector's Edition
+        // (manifest_carbon.inc) or the Chinese GOD edition
+        // (manifest_carbon_zh.inc). The PAL (Spanish) disc is Most Wanted's.
         namespace usa
         {
             constexpr ManifestFile s_files[] = {
@@ -91,7 +93,11 @@ namespace install
         static_assert(usa::s_version != pal_es::s_version, "two regions with one manifest version");
 #endif
 
+#ifdef SB_GAME_CARBON_ZH
+        constexpr Manifest s_usa{ usa::s_version, usa::s_titleId, usa::s_files, usa::s_bytes, "zh", "Chinese (Traditional)" };
+#else
         constexpr Manifest s_usa{ usa::s_version, usa::s_titleId, usa::s_files, usa::s_bytes, "usa", "USA" };
+#endif
 #ifdef SB_GAME_CARBON
         constexpr const Manifest* s_manifests[] = { &s_usa };
 #else
@@ -100,7 +106,25 @@ namespace install
         constexpr const Manifest* s_manifests[] = { &s_usa, &s_palEs };
 #endif
 
-#ifdef SB_GAME_CARBON
+#ifdef SB_GAME_CARBON_ZH
+        // This build's recompiled code is for the Chinese GOD default.xex; the
+        // USA editions have different code and data addresses.
+        constexpr KnownUnsupportedXex s_unsupported[] = {
+            { "standard USA edition", 4861952,
+                "947f95c7306eabf5bc72972938df57a922798bafbc02edf1a9107f0462c721e1",
+                "This is the standard USA edition of " SB_GAME_NAME ". " SB_APP_NAME " supports the Chinese "
+                "(Traditional) Games on Demand edition; a different executable has different code and data "
+                "addresses, so its files cannot run on this build." },
+            { "USA Collector's Edition", 4866048,
+                "922c7a1a2fc77405c43aac5159ad67fb0414c872084abc3335c68dbb4bec1815",
+                "This is the USA Collector's Edition of " SB_GAME_NAME ". " SB_APP_NAME " supports the Chinese "
+                "(Traditional) Games on Demand edition; a different executable has different code and data "
+                "addresses, so its files cannot run on this build." },
+        };
+        static_assert(s_unsupported[0].sha256 != XexOf(usa::s_files)->sha256, "the standard edition is not the Chinese edition");
+        static_assert(s_unsupported[1].sha256 != XexOf(usa::s_files)->sha256, "the CE is not the Chinese edition");
+        constexpr std::span<const KnownUnsupportedXex> s_unsupportedList = s_unsupported;
+#elif defined(SB_GAME_CARBON)
         // NFS: Carbon's standard USA edition: a different disc from the
         // Collector's Edition (its own default.xex, same title ID).
         constexpr KnownUnsupportedXex s_unsupported[] = {

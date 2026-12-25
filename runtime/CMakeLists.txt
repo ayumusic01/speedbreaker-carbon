@@ -27,7 +27,7 @@ list(FILTER RUNTIME_SOURCES EXCLUDE REGEX "/thirdparty/")
 # engine calls (game/ultrawide.h, game/frame_time.h); each game implements it.
 # Carbon's builds also stub the imports only it uses
 # (kernel/import_stubs_carbon.cpp, scripts/gen_import_stubs.py).
-if(SB_GAME STREQUAL "carbon")
+if(SB_GAME MATCHES "^carbon")
     list(FILTER RUNTIME_SOURCES EXCLUDE REGEX "/runtime/game/[^/]+\\.cpp$")
     list(FILTER RUNTIME_SOURCES EXCLUDE REGEX "/runtime/debug/d3d_waits\\.cpp$")
 else()
@@ -77,8 +77,19 @@ else()
     add_executable(SpeedBreaker ${RUNTIME_SOURCES})
 endif()
 target_include_directories(SpeedBreaker PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/kernel)
-if(SB_GAME STREQUAL "carbon")
+if(SB_GAME MATCHES "^carbon")
     target_compile_definitions(SpeedBreaker PRIVATE SB_GAME_CARBON=1)
+    if(SB_GAME STREQUAL "carbon_zh")
+        target_compile_definitions(SpeedBreaker PRIVATE SB_GAME_CARBON_ZH=1)
+        # Translate the runtime's Carbon hook symbols and guest addresses to
+        # the Chinese GOD edition's in every runtime translation unit (not in
+        # the generated recompiler code, whose symbols are already Chinese).
+        if(SB_MSVC_FRONTEND)
+            target_compile_options(SpeedBreaker PRIVATE "/FI${CMAKE_CURRENT_SOURCE_DIR}/game/carbon/guest_addresses.h")
+        else()
+            target_compile_options(SpeedBreaker PRIVATE "SHELL:-include \"${CMAKE_CURRENT_SOURCE_DIR}/game/carbon/guest_addresses.h\"")
+        endif()
+    endif()
 else()
     target_compile_definitions(SpeedBreaker PRIVATE SB_GAME_MW=1)
 endif()
@@ -130,7 +141,7 @@ target_include_directories(SpeedBreaker PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/gene
 # compiled in (generated/whats_new.inc). An edit of CHANGELOG.md reconfigures.
 # This is NFS: Carbon's repository: CHANGELOG.md is Carbon's, and a Most Wanted
 # build (-DSB_GAME=mw) reads Most Wanted's, CHANGELOG-mw.md.
-if(SB_GAME STREQUAL "carbon")
+if(SB_GAME MATCHES "^carbon")
     set(SB_CHANGELOG ${CMAKE_SOURCE_DIR}/CHANGELOG.md)
 else()
     set(SB_CHANGELOG ${CMAKE_SOURCE_DIR}/CHANGELOG-mw.md)
@@ -251,7 +262,7 @@ if(WIN32)
     # The exe's name is the game's (game/game_info.h SB_WINDOWS_EXE): Most
     # Wanted's SpeedBreaker.exe, NFS: Carbon's SpeedBreaker-Carbon.exe, with
     # its .pdb and .map named the same way.
-    if(SB_GAME STREQUAL "carbon")
+    if(SB_GAME MATCHES "^carbon")
         set(SB_WINDOWS_EXE_NAME SpeedBreaker-Carbon)
         set_target_properties(SpeedBreaker PROPERTIES OUTPUT_NAME ${SB_WINDOWS_EXE_NAME})
     else()

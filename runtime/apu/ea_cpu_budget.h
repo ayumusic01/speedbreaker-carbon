@@ -41,16 +41,17 @@
 // have dropped sounds.
 #pragma once
 #include <cstdint>
+#include <game/carbon/guest_addresses.h>
 
 namespace apu::ea_budget
 {
     // The generated functions the rule hooks and the tests check.
-    inline constexpr uint32_t kMixerThread = 0x825E3C30;   // the mixer thread's loop
-    inline constexpr uint32_t kBudgetCheck = 0x82601528;   // once a block: average, compare
-    inline constexpr uint32_t kExpelOverBudget = 0x82601788;  // f1 = how far over; expels until it fits
-    inline constexpr uint32_t kPickVoice = 0x826016B8;     // the lowest-priority voice under 100
-    inline constexpr uint32_t kExpelVoice = 0x825D04B8;    // (voice, 0): expel it
-    inline constexpr uint32_t kTimebase = 0x825CFEB0;      // mftb
+    inline constexpr uint32_t kMixerThread = CARBON_GUEST(0x825E3C30);   // the mixer thread's loop
+    inline constexpr uint32_t kBudgetCheck = CARBON_GUEST(0x82601528);   // once a block: average, compare
+    inline constexpr uint32_t kExpelOverBudget = CARBON_GUEST(0x82601788);  // f1 = how far over; expels until it fits
+    inline constexpr uint32_t kPickVoice = CARBON_GUEST(0x826016B8);     // the lowest-priority voice under 100
+    inline constexpr uint32_t kExpelVoice = CARBON_GUEST(0x825D04B8);    // (voice, 0): expel it
+    inline constexpr uint32_t kTimebase = CARBON_GUEST(0x825CFEB0);      // mftb
 
     // EA's units: timebase ticks x 60 (sub_82601528 at 0x826015F0-0x82601628).
     inline constexpr double kTicksPerMs = 49875.0;
@@ -93,14 +94,14 @@ namespace apu::ea_budget
     // same rule, the same hook: nothing expelled unless NFSMW_EA_CPU_BUDGET=1.
     namespace carbon
     {
-        inline constexpr uint32_t kMixerUpdate = 0x826C6818;     // calls the check once a block
-        inline constexpr uint32_t kBudgetCheck = 0x826CD9D8;     // average, compare
-        inline constexpr uint32_t kVoiceCosts = 0x826CDAE8;      // f1 = the voices' costs, scaled
-        inline constexpr uint32_t kExpelOverBudget = 0x826CDBD0;  // f1 = how far over; expels until it fits
-        inline constexpr uint32_t kPickVoice = 0x826CDB30;       // the lowest-priority voice
-        inline constexpr uint32_t kExpelVoice = 0x826AAE60;      // frees it
-        inline constexpr uint32_t kTimebase = 0x826AB240;        // mftb
-        inline constexpr uint32_t kMixer = 0x82FF2B78;           // the mixer (its config at +0)
+        inline constexpr uint32_t kMixerUpdate = CARBON_GUEST(0x826C6818);     // calls the check once a block
+        inline constexpr uint32_t kBudgetCheck = CARBON_GUEST(0x826CD9D8);     // average, compare
+        inline constexpr uint32_t kVoiceCosts = CARBON_GUEST(0x826CDAE8);      // f1 = the voices' costs, scaled
+        inline constexpr uint32_t kExpelOverBudget = CARBON_GUEST(0x826CDBD0);  // f1 = how far over; expels until it fits
+        inline constexpr uint32_t kPickVoice = CARBON_GUEST(0x826CDB30);       // the lowest-priority voice
+        inline constexpr uint32_t kExpelVoice = CARBON_GUEST(0x826AAE60);      // frees it
+        inline constexpr uint32_t kTimebase = CARBON_GUEST(0x826AB240);        // mftb
+        inline constexpr uint32_t kMixer = CARBON_GUEST(0x82FF2B78);           // the mixer (its config at +0)
         inline constexpr uint32_t kScale = 0x8204EC64;           // float: EA's units per tick
         inline constexpr uint32_t kBudgetFactor = 0x820C8488;    // float: in the budget's divisor
         inline constexpr uint32_t kConfigRate = 212, kConfigClock = 216, kConfigPercent = 220;

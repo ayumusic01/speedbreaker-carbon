@@ -96,14 +96,17 @@ def main():
             file, line_no = ref.split(' ')[0].rsplit(':', 1)
             path = rt / file
             line = ha.strip_comments(path.read_text(errors='replace')).split('\n')[int(line_no) - 1]
-            m = re.search(r'\b(k[A-Z]\w*)\s*=\s*0x' + f'{addr:08X}', line, re.I)
+            # Carbon's shared constants use CARBON_GUEST(0x...) so a
+            # carbon_zh build can translate them to its own executable.
+            m = re.search(r'\b(k[A-Z]\w*)\s*=\s*(?:CARBON_GUEST\(\s*)?0x' + f'{addr:08X}', line, re.I)
             if m:
                 name = m.group(1)
                 uses = [(p, l) for p, t in cpp_text.items() for l in t.split('\n')
-                        if re.search(r'\b' + name + r'\b', l) and not re.search(r'\b' + name + r'\s*=\s*0x', l)]
+                        if re.search(r'\b' + name + r'\b', l)
+                        and not re.search(r'\b' + name + r'\s*=\s*(?:CARBON_GUEST\(\s*)?0x', l)]
                 if uses and not any(re.search(r'region::Addr\((?:[\w:]*::)?' + name + r'\)', l) for _, l in uses):
                     fails.append(f'{ref}: {name} ({how}) is used in {uses[0][0].relative_to(rt)} without region::Addr')
-            elif not re.search(r'region::Addr\(0x' + f'{addr:08X}', line, re.I):
+            elif not re.search(r'region::Addr\((?:CARBON_GUEST\(\s*)?0x' + f'{addr:08X}', line, re.I):
                 fails.append(f'{ref}: {addr:#010x} ({how}) used without region::Addr')
 
     if len(sys.argv) == 5:

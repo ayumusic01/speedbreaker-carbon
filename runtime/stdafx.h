@@ -26,6 +26,7 @@
 #include <TargetConditionals.h>  // TARGET_OS_IOS: __APPLE__ alone means macOS or iOS
 #endif
 
+#include <game/carbon/guest_addresses.h>
 #include <ppc_config.h>
 #include <ppc_context.h>
 #include <xbox.h>

@@ -66,7 +66,7 @@ namespace
     constexpr uint32_t kMovieDisplayAspect = 0x820103C0;
     // Per-view table: 0x82C721D0 + id * 480, the view's target at +464,
     // its width and height at +16 and +20.
-    constexpr uint32_t kViewTable = 0x82C721D0, kViewStride = 480, kViewTarget = 464;
+    constexpr uint32_t kViewTable = CARBON_GUEST(0x82C721D0), kViewStride = 480, kViewTarget = 464;
 
     struct Scales
     {
@@ -110,7 +110,7 @@ namespace
 
     // sub_824F4E98's cache of its last call (view, matrix, object): Carbon's
     // place for Most Wanted's game::front_end::kMatrixCache.
-    constexpr uint32_t kMatrixCache = 0x82C65270;
+    constexpr uint32_t kMatrixCache = CARBON_GUEST(0x82C65270);
     constexpr uint32_t kMatrixCachePointer = kMatrixCache + 4;
     game::front_end::MatrixTracker s_frontEndMatrix;  // the game's render thread
     const bool s_frontEndResend = [] {

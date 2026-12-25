@@ -2,6 +2,7 @@
 # (Anchored: runtime/game/ is source. No trailing slash: a symlink too.)
 /game
 /game-carbon
+/game-carbon-zh
 private/
 *.iso
 *.xex

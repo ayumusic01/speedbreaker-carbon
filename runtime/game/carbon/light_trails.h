@@ -42,6 +42,7 @@
 // until its history reaches back. NFSMW_LIGHT_TRAILS=0 turns it off (the name
 // Most Wanted's switch has).
 #pragma once
+#include <game/carbon/guest_addresses.h>
 #include <game/light_trails.h>
 
 #include <cstdint>
@@ -50,7 +51,7 @@ namespace game::trails::carbon
 {
     // ctx.lr when RenderFlares calls the matrix copy that writes the newest
     // entry (bl 0x8216DB60 at 0x825AA7C4).
-    constexpr uint32_t kRingWriteReturn = 0x825AA7C8;
+    constexpr uint32_t kRingWriteReturn = CARBON_GUEST(0x825AA7C8);
     // The new position, stored right after the copy from the caller's stack.
     constexpr uint32_t kNewPositionOnStack = 96;
     // CarRenderInfo's ring (kMatrixBytes and kPositionBytes as Most Wanted's).

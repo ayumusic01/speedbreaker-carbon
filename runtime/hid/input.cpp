@@ -246,7 +246,7 @@ namespace
         uint8_t* base = g_memory.base;
         if (!base)
             return -1;
-        const uint32_t stepper = PPC_LOAD_U32(0x82A2CB6C);
+        const uint32_t stepper = PPC_LOAD_U32(CARBON_GUEST(0x82A2CB6C));
         return stepper ? double(PPC_LOAD_U32(stepper + 40)) : -1.0;
     }
 

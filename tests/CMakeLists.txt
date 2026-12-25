@@ -5,7 +5,9 @@
 # (ppc_config.h, generated from your own XEX): ppc/, or ppc-carbon/ in an
 # NFS: Carbon build (-DSB_GAME=carbon), which needs no ppc/ at all.
 set(ROOT ${CMAKE_CURRENT_SOURCE_DIR}/..)
-if(SB_GAME STREQUAL "carbon")
+if(SB_GAME STREQUAL "carbon_zh")
+    set(GAME_PPC ${ROOT}/ppc-carbon-zh)
+elseif(SB_GAME STREQUAL "carbon")
     set(GAME_PPC ${ROOT}/ppc-carbon)
 else()
     set(GAME_PPC ${ROOT}/ppc)
@@ -76,6 +78,9 @@ sb_test(player_slots_test ARGS ${RT}/hid/input.cpp)
 # ppc-carbon/ (a Carbon build only); its hook is read to check it uses it.
 if(SB_GAME STREQUAL "carbon")
     sb_test(carbon_split_screen_test ARGS ${ROOT}/ppc-carbon ${RT}/game/carbon/split_screen.cpp)
+elseif(SB_GAME STREQUAL "carbon_zh")
+    sb_test(carbon_zh_addresses_test ARGS ${ROOT}/ppc-carbon-zh ${ROOT}/config/carbon_zh/carbon_zh.toml ${RT}/game/carbon/guest_addresses.h)
+    target_compile_definitions(carbon_zh_addresses_test PRIVATE SB_GAME_CARBON_ZH=1)
 endif()
 # The police vid-cam's side bars, the intro's black frames, the results
 # screen's backdrop and what fills the screen round them (gpu/edge_bars.h,
@@ -229,6 +234,8 @@ sb_test(audio_cadence_test)
 # ppc-carbon/ is there) and not Most Wanted's ("-": a Carbon checkout has no ppc/).
 if(SB_GAME STREQUAL "carbon")
     sb_test(ea_cpu_budget_test ARGS - ${ROOT}/ppc-carbon ${RT}/apu/ea_cpu_budget.cpp)
+elseif(SB_GAME MATCHES "^carbon")
+    # carbon_zh_addresses_test checks the Chinese addresses instead.
 else()
     sb_test(ea_cpu_budget_test ARGS ${ROOT}/ppc ${ROOT}/ppc-carbon ${RT}/apu/ea_cpu_budget.cpp)
 endif()

@@ -96,7 +96,7 @@ namespace
     constexpr uint32_t kHolderList = 624;          // ...its entries' list...
     constexpr uint32_t kHolderInstance = 628;      // ...and its collection (an instance: +0 the collection)
     constexpr uint32_t kHolderSize = 0x300;        // past the last field the game's constructor sets (+664)
-    constexpr uint32_t kEmptyLayout = 0x82FF3520;  // the instance's "no layout" (sub_824460C8, sub_82423958)
+    constexpr uint32_t kEmptyLayout = CARBON_GUEST(0x82FF3520);  // the instance's "no layout" (sub_824460C8, sub_82423958)
 
     enum class Map : uint8_t { Other, Type, Hud };
 

@@ -2,10 +2,14 @@
 # never committed) into a static library. Regenerate ppc/ with:
 #   tools/XenonRecomp/build/XenonRecomp/XenonRecomp config/nfsmw.toml tools/XenonRecomp/XenonUtils/ppc_context.h
 # SB_GAME=carbon: ../ppc-carbon, from config/carbon/carbon.toml (XenonRecomp
-# with patch 0009).
+# with patch 0009). SB_GAME=carbon_zh: ../ppc-carbon-zh, from
+# config/carbon_zh/carbon_zh.toml (same patches, Chinese GOD default.xex).
 set(ROOT ${CMAKE_CURRENT_SOURCE_DIR}/..)
 # Built from the top-level CMakeLists.txt.
-if(SB_GAME STREQUAL "carbon")
+if(SB_GAME STREQUAL "carbon_zh")
+    set(PPC_DIR ${ROOT}/ppc-carbon-zh)
+    set(PPC_CONFIG config/carbon_zh/carbon_zh.toml)
+elseif(SB_GAME STREQUAL "carbon")
     set(PPC_DIR ${ROOT}/ppc-carbon)
     set(PPC_CONFIG config/carbon/carbon.toml)
 else()
@@ -61,7 +65,7 @@ endif()
 set(SB_PAL_ES AUTO CACHE STRING "Link the PAL (Spanish) release's recompiled code: AUTO, ON or OFF")
 # Most Wanted's PAL release only: a Carbon build (SB_GAME=carbon) never links
 # it, whatever SB_PAL_ES says (its PAL Collector's Edition is not supported).
-if(SB_GAME STREQUAL "carbon")
+if(SB_GAME MATCHES "^carbon")
     if(SB_PAL_ES STREQUAL "ON")
         message(FATAL_ERROR "SB_PAL_ES=ON: the PAL (Spanish) release is Most Wanted's; a Carbon build has none")
     endif()
