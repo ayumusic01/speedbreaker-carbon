@@ -6,6 +6,7 @@
 // menu (the 360's Guide), and goes on when it closes.
 #include <stdafx.h>
 #include "ui.h"
+#include "i18n.h"
 
 #include <kernel/xam.h>
 
@@ -59,16 +60,16 @@ namespace ui
             ImGui::Spacing();
             if (notice.firstFrame)
                 ImGui::SetKeyboardFocusHere();
-            bool ok = ImGui::Button("OK");
+            bool ok = ImGui::Button(UI_TR("OK", "确定"));
             ImGui::SameLine();
             {
-                const char* legend = "A or B: close";
+                const char* legend = UI_TR("A or B: close", "A 或 B：关闭");
                 float w = ImGui::CalcTextSize(legend).x;
                 ImGui::SetCursorPosX(std::max(ImGui::GetCursorPosX(), ImGui::GetWindowContentRegionMax().x - w));
                 ImGui::TextDisabled("%s", legend);
             }
             notice.firstFrame = false;
-            const char* how = ok ? "OK" : nullptr;
+            const char* how = ok ? UI_TR("OK", "确定") : nullptr;
             if (!how && (ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false) || ImGui::IsKeyPressed(ImGuiKey_Escape, false)))
                 how = "B or Esc";
             else if (!how && ImGui::IsKeyPressed(ImGuiKey_GamepadStart, false))

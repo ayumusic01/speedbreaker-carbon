@@ -17,6 +17,8 @@
 // and the HUD's D-pad actions; the menus keep their own bindings (A, B, ...),
 // which are other attrib data.
 #pragma once
+
+#include "ui/i18n.h"
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -68,17 +70,17 @@ namespace game::controller
         { Input::RB, "rb", "RB", "White", Kind::Button, bit::RB },
         { Input::LT, "lt", "LT", "L", Kind::Trigger, 0 },
         { Input::RT, "rt", "RT", "R", Kind::Trigger, 0 },
-        { Input::LeftStickClick, "ls_click", "Left Stick Click", "LThumb", Kind::Button, bit::LeftThumb },
-        { Input::RightStickClick, "rs_click", "Right Stick Click", "RThumb", Kind::Button, bit::RightThumb },
-        { Input::RightStickUp, "rs_up", "Right Stick Up", "ARY_U", Kind::StickDirection, 0 },
-        { Input::RightStickDown, "rs_down", "Right Stick Down", "ARY_D", Kind::StickDirection, 0 },
-        { Input::RightStickLeft, "rs_left", "Right Stick Left", "ARX_L", Kind::StickDirection, 0 },
-        { Input::RightStickRight, "rs_right", "Right Stick Right", "ARX_R", Kind::StickDirection, 0 },
-        { Input::DpadUp, "dpad_up", "D-pad Up", "DUp", Kind::Button, bit::DpadUp },
-        { Input::DpadDown, "dpad_down", "D-pad Down", "DDown", Kind::Button, bit::DpadDown },
-        { Input::DpadLeft, "dpad_left", "D-pad Left", "DLeft", Kind::Button, bit::DpadLeft },
-        { Input::DpadRight, "dpad_right", "D-pad Right", "DRight", Kind::Button, bit::DpadRight },
-        { Input::Back, "back", "Back", "Back", Kind::Button, bit::Back },
+        { Input::LeftStickClick, "ls_click", UI_TR("Left Stick Click", "按下左摇杆"), "LThumb", Kind::Button, bit::LeftThumb },
+        { Input::RightStickClick, "rs_click", UI_TR("Right Stick Click", "按下右摇杆"), "RThumb", Kind::Button, bit::RightThumb },
+        { Input::RightStickUp, "rs_up", UI_TR("Right Stick Up", "右摇杆上"), "ARY_U", Kind::StickDirection, 0 },
+        { Input::RightStickDown, "rs_down", UI_TR("Right Stick Down", "右摇杆下"), "ARY_D", Kind::StickDirection, 0 },
+        { Input::RightStickLeft, "rs_left", UI_TR("Right Stick Left", "右摇杆左"), "ARX_L", Kind::StickDirection, 0 },
+        { Input::RightStickRight, "rs_right", UI_TR("Right Stick Right", "右摇杆右"), "ARX_R", Kind::StickDirection, 0 },
+        { Input::DpadUp, "dpad_up", UI_TR("D-pad Up", "十字键上"), "DUp", Kind::Button, bit::DpadUp },
+        { Input::DpadDown, "dpad_down", UI_TR("D-pad Down", "十字键下"), "DDown", Kind::Button, bit::DpadDown },
+        { Input::DpadLeft, "dpad_left", UI_TR("D-pad Left", "十字键左"), "DLeft", Kind::Button, bit::DpadLeft },
+        { Input::DpadRight, "dpad_right", UI_TR("D-pad Right", "十字键右"), "DRight", Kind::Button, bit::DpadRight },
+        { Input::Back, "back", UI_TR("Back", "Back"), "Back", Kind::Button, bit::Back },
     };
 
     constexpr const InputInfo& Info(Input i) { return kInputTable[size_t(i)]; }

@@ -520,6 +520,8 @@ target_compile_definitions(controller_layout_carbon_test PRIVATE SB_GAME_CARBON=
 # ...the keyboard and a wheel keeping the game's own bindings while a layout is in use (game/controller_split.h),
 # and the Controls page's legend on the Controller rows (ui/controls_legend.h); header only (Most Wanted's test).
 sb_test(controller_split_test)
+# The Chinese F1 settings menu's glyph coverage (ui/ui_glyphs.inc vs. the translated sources).
+sb_test(ui_localization_test ARGS ${RT})
 # The keyboard's controls and how held keys become a pad (hid/key_map.h), header only.
 sb_test(key_map_test)
 # A USB steering wheel as the pad (hid/wheel_map.h, header only): which

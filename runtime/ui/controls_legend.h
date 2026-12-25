@@ -10,6 +10,8 @@
 // Header only; tests/controller_split_test.cpp checks it.
 #pragma once
 
+#include "i18n.h"
+
 namespace ui::controls
 {
     enum class Row { Keyboard, Controller, ControllerReset, ControllerWaiting };
@@ -18,11 +20,11 @@ namespace ui::controls
     {
         switch (row)
         {
-        case Row::Controller: return "A: set button   X: default   LB RB: page   B: close";
-        case Row::ControllerReset: return "A: reset   LB RB: page   B: close";
-        case Row::ControllerWaiting: return "Any button: set   Start: cancel";
+        case Row::Controller: return UI_TR("A: set button   X: default   LB RB: page   B: close", "A：设置按键   X：恢复默认   LB RB：翻页   B：关闭");
+        case Row::ControllerReset: return UI_TR("A: reset   LB RB: page   B: close", "A：重置   LB RB：翻页   B：关闭");
+        case Row::ControllerWaiting: return UI_TR("Any button: set   Start: cancel", "任意按键：设置   Start：取消");
         case Row::Keyboard: break;
         }
-        return "A: set key   Y: clear   X: default   LB RB: page   B: close";
+        return UI_TR("A: set key   Y: clear   X: default   LB RB: page   B: close", "A：设置按键   Y：清除   X：恢复默认   LB RB：翻页   B：关闭");
     }
 }

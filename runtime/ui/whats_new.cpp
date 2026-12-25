@@ -9,6 +9,7 @@
 // ran last lives in settings.toml, so it shows once.
 #include <stdafx.h>
 #include "ui.h"
+#include "i18n.h"
 
 #include <user/version_check.h>
 
@@ -100,16 +101,16 @@ namespace ui
             ImGui::Spacing();
             if (note.firstFrame)
                 ImGui::SetKeyboardFocusHere();
-            bool close = ImGui::Button("OK");
+            bool close = ImGui::Button(UI_TR("OK", "确定"));
             ImGui::SameLine();
             {
-                const char* legend = "A or B: close";
+                const char* legend = UI_TR("A or B: close", "A 或 B：关闭");
                 float w = ImGui::CalcTextSize(legend).x;
                 ImGui::SetCursorPosX(std::max(ImGui::GetCursorPosX(), ImGui::GetWindowContentRegionMax().x - w));
                 ImGui::TextDisabled("%s", legend);
             }
             note.firstFrame = false;
-            const char* how = close ? "OK" : nullptr;
+            const char* how = close ? UI_TR("OK", "确定") : nullptr;
             if (!how && (ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false) || ImGui::IsKeyPressed(ImGuiKey_Escape, false)))
                 how = "B or Esc";
             else if (!how && ImGui::IsKeyPressed(ImGuiKey_GamepadStart, false))
@@ -133,7 +134,7 @@ namespace ui
             return;
         }
         auto note = std::make_shared<Note>();
-        note->title = "Updated to v" + std::string(version);
+        note->title = UI_TR("Updated to v", "已更新至 v") + std::string(version);
         note->lines = version::ParseNote(WhatsNewEntry());
         if (note->lines.empty())
             return;

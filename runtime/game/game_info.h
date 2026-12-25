@@ -32,6 +32,8 @@
 // never both hold a SpeedBreaker.exe: Most Wanted's stays SpeedBreaker.exe.
 // SB_WINDOWS_LOGS is where Windows' message boxes say the log is (the data
 // folder of user/paths.h kUserFolderName, as %LOCALAPPDATA% shows it).
+#include <ui/i18n.h>
+
 #ifdef SB_GAME_CARBON
 #define SB_GAME_TITLE "NFS: Carbon"
 #define SB_GAME_NAME "Need for Speed: Carbon"
@@ -40,8 +42,9 @@
 #else
 #define SB_GAME_RELEASE "the USA Collector's Edition for Xbox 360"
 #endif
-#define SB_GAME_AUTO_RESOLUTION "Auto: from the screen and the GPU (1440p: 1.5x on an integrated GPU such as a Mac's, 2x on a dedicated one; a Steam Deck: its 1280x800)."
-#define SB_GAME_GAMMA_OFF "Off: the flatter picture, without the ramp."
+#define SB_GAME_AUTO_RESOLUTION UI_TR("Auto: from the screen and the GPU (1440p: 1.5x on an integrated GPU such as a Mac's, 2x on a dedicated one; a Steam Deck: its 1280x800).", \
+                                      "自动：由屏幕和显卡决定（1440p：集成显卡如 Mac 为 1.5x，独立显卡为 2x；Steam Deck 为其 1280x800）。")
+#define SB_GAME_GAMMA_OFF UI_TR("Off: the flatter picture, without the ramp.", "关闭：画面较平淡，不使用该伽马曲线。")
 #define SB_GAME_UNSUPPORTED " Other editions of the game (its standard edition, other regions) aren't supported yet."
 #ifdef SB_GAME_CARBON_ZH
 #define SB_GAME_SUPPORTED_DISC "SpeedBreaker: Carbon supports the Chinese (Traditional) Games on Demand edition of Need for Speed: Carbon. Other editions aren't supported yet."
@@ -58,8 +61,10 @@
 #define SB_GAME_TITLE "NFS: Most Wanted"
 #define SB_GAME_NAME "Need for Speed: Most Wanted"
 #define SB_GAME_RELEASE "the USA Xbox 360 release"
-#define SB_GAME_AUTO_RESOLUTION "Auto: from the screen (1440p: 2x; a Steam Deck: its 1280x800)."
-#define SB_GAME_GAMMA_OFF "Off: the flatter picture of SpeedBreaker 0.1.3 and earlier."
+#define SB_GAME_AUTO_RESOLUTION UI_TR("Auto: from the screen (1440p: 2x; a Steam Deck: its 1280x800).", \
+                                      "自动：由屏幕决定（1440p：2x；Steam Deck：其 1280x800）。")
+#define SB_GAME_GAMMA_OFF UI_TR("Off: the flatter picture of SpeedBreaker 0.1.3 and earlier.", \
+                                "关闭：使用 SpeedBreaker 0.1.3 及更早版本较平淡的画面。")
 #define SB_GAME_UNSUPPORTED ""
 #define SB_APP_NAME "SpeedBreaker"
 #define SB_GITHUB_REPO "SpeedBreakerProject/speedbreaker"

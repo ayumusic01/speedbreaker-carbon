@@ -123,7 +123,7 @@ namespace ui
         }
 
         // The focused button, once per thing shown (the result replaces
-        // "Checking..." under the player's thumb).
+        // UI_TR("Checking...", "正在检查…") under the player's thumb).
         void FocusOnce(const std::string& key)
         {
             if (s_focusKey != key)
@@ -166,11 +166,11 @@ namespace ui
                         break;
                     }
                 if (r.notes.lines.empty())
-                    ImGui::TextDisabled("This release has no notes.");
+                    ImGui::TextDisabled(UI_TR("This release has no notes.", "此版本没有更新说明。"));
                 else if (r.notes.truncated)
                 {
                     ImGui::Spacing();
-                    ImGui::TextDisabled("The rest is on the download page.");
+                    ImGui::TextDisabled(UI_TR("The rest is on the download page.", "其余说明请见下载页面。"));
                 }
                 ImGui::PopTextWrapPos();
                 // The D-pad, the stick or the arrow keys scroll (the buttons keep the focus).
@@ -207,18 +207,18 @@ namespace ui
                 ImGui::BeginGroup();
                 DrawQr(qr, side);
                 ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + side);
-                ImGui::TextDisabled("No browser? Point a phone's camera at the code.");
+                ImGui::TextDisabled(UI_TR("No browser? Point a phone's camera at the code.", "没有浏览器？用手机相机扫描此二维码。"));
                 ImGui::PopTextWrapPos();
                 ImGui::EndGroup();
             }
-            ImGui::TextDisabled("Download page: %s", r.url.c_str());
+            ImGui::TextDisabled(UI_TR("Download page: %s", "下载页面：%s"), r.url.c_str());
 
             ButtonRowAtBottom();
             FocusOnce("available " + r.latest);
-            bool open = ImGui::Button("Open download page");
+            bool open = ImGui::Button(UI_TR("Open download page", "打开下载页面"));
             ImGui::SameLine();
-            bool close = ImGui::Button("Close");
-            Legend("D-pad: scroll, choose   A: select   B: back");
+            bool close = ImGui::Button(UI_TR("Close", "关闭"));
+            Legend(UI_TR("D-pad: scroll, choose   A: select   B: back", "十字键：滚动、选择   A：确认   B：返回"));
             if (open)
                 OpenPage(r.url);
             return close;
@@ -232,20 +232,20 @@ namespace ui
             ImGui::PushTextWrapPos(0.0f);
             ImGui::TextUnformatted(r.message.c_str());
             if (r.outcome == update::Outcome::Unavailable)
-                ImGui::TextDisabled("Releases: %s", update::kReleasesPage);
+                ImGui::TextDisabled(UI_TR("Releases: %s", "发布页面：%s"), update::kReleasesPage);
             ImGui::PopTextWrapPos();
             ImGui::Spacing();
             ImGui::Spacing();
             const bool failed = r.outcome != update::Outcome::UpToDate && r.outcome != update::Outcome::Unavailable;
             FocusOnce(std::format("result {}", checks));
-            bool close = ImGui::Button("OK");
+            bool close = ImGui::Button(UI_TR("OK", "确定"));
             bool retry = false;
             if (failed)
             {
                 ImGui::SameLine();
-                retry = ImGui::Button("Try again");
+                retry = ImGui::Button(UI_TR("Try again", "重试"));
             }
-            Legend(failed ? "D-pad: choose   A: select   B: back" : "A or B: back");
+            Legend(failed ? UI_TR("D-pad: choose   A: select   B: back", "十字键：选择   A：确认   B：返回") : UI_TR("A or B: back", "A 或 B：返回"));
             if (retry)
                 update::StartCheck();
             return close;
@@ -253,18 +253,18 @@ namespace ui
 
         bool DrawChecking()
         {
-            TitleText("Checking for updates");
+            TitleText(UI_TR("Checking for updates", "正在检查更新"));
             ImGui::Spacing();
             const int dots = int(ImGui::GetTime() * 2.0) % 4;
-            ImGui::Text("Asking GitHub for the newest release%.*s", dots, "...");
+            ImGui::Text(UI_TR("Asking GitHub for the newest release%.*s", "正在向 GitHub 查询最新版本%.*s"), dots, "...");
             ImGui::PushTextWrapPos(0.0f);
-            ImGui::TextDisabled("It takes a few seconds at most. Only the question goes out: nothing about you or this device.");
+            ImGui::TextDisabled(UI_TR("It takes a few seconds at most. Only the question goes out: nothing about you or this device.", "最多只需几秒。仅发送查询请求，不会发送任何关于您或此设备的信息。"));
             ImGui::PopTextWrapPos();
             ImGui::Spacing();
             ImGui::Spacing();
             FocusOnce("checking");
-            bool close = ImGui::Button("Close");
-            Legend("A or B: back (the check carries on)");
+            bool close = ImGui::Button(UI_TR("Close", "关闭"));
+            Legend(UI_TR("A or B: back (the check carries on)", "A 或 B：返回（检查继续进行）"));
             return close;
         }
     }
@@ -274,32 +274,32 @@ namespace ui
         static std::string text;
         update::Status status = update::GetStatus();
         if (status.phase == update::Phase::Checking)
-            return "Checking...";
+            return UI_TR("Checking...", "正在检查…");
         if (!status.result)
-            return "Check";
+            return UI_TR("Check", "检查");
         switch (status.result->outcome)
         {
-        case update::Outcome::UpToDate: return "Up to date";
+        case update::Outcome::UpToDate: return UI_TR("Up to date", "已是最新");
         case update::Outcome::Available:
             text = "v" + status.result->latest + " is out";
             return text.c_str();
-        default: return "Failed";
+        default: return UI_TR("Failed", "失败");
         }
     }
 
     void UpdateRowHelp()
     {
-        ImGui::TextWrapped("Asks GitHub whether a newer " SB_APP_NAME " is out. The game goes online only when you press this, "
-                           "and sends nothing but the question.");
+        ImGui::TextWrapped(UI_TR("Asks GitHub whether a newer ", "向 GitHub 查询是否有更新版本的 ") SB_APP_NAME UI_TR(" is out. The game goes online only when you press this, ", "。仅当按下此项时游戏才会联网，")
+                           UI_TR("and sends nothing but the question.", "且只发送查询请求。"));
         update::Status status = update::GetStatus();
         if (status.phase == update::Phase::Checking)
-            ImGui::TextDisabled("Checking...");
+            ImGui::TextDisabled(UI_TR("Checking...", "正在检查…"));
         else if (!status.result)
-            ImGui::TextDisabled("This version: v%s", update::RunningVersion().c_str());
+            ImGui::TextDisabled(UI_TR("This version: v%s", "当前版本：v%s"), update::RunningVersion().c_str());
         else if (status.result->outcome == update::Outcome::Available)
         {
             PushAccentText();
-            ImGui::Text("%s (you have v%s)", status.result->headline.c_str(), status.result->current.c_str());
+            ImGui::Text(UI_TR("%s (you have v%s)", "%s（当前为 v%s）"), status.result->headline.c_str(), status.result->current.c_str());
             PopAccentText();
         }
         else if (status.result->outcome == update::Outcome::UpToDate)

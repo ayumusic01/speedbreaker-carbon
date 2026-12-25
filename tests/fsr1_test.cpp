@@ -237,7 +237,7 @@ namespace
         // iPhone and iPad: no FSR 1 in the menu (user/settings.cpp: its entry
         // compiled out there, so "fsr1" reads as unknown = bicubic).
         const std::string settingsCpp = Read(videoDir / ".." / "user" / "settings.cpp");
-        const size_t entryAt = settingsCpp.find("{ int32_t(ScalingMode::Fsr1), \"fsr1\", \"FSR 1\" },");
+        const size_t entryAt = settingsCpp.find("{ int32_t(ScalingMode::Fsr1), \"fsr1\", ");
         const size_t ifAt = settingsCpp.rfind("#if !(defined(__APPLE__) && TARGET_OS_IOS)", entryAt);
         const size_t endifAt = settingsCpp.find("#endif", ifAt == std::string::npos ? 0 : ifAt);
         CHECK(entryAt != std::string::npos && ifAt != std::string::npos && endifAt > entryAt

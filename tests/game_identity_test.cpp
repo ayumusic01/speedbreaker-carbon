@@ -113,7 +113,10 @@ namespace
         const std::string check = Read(rt + "update/check.cpp");
         CHECK(Has(check, "\"This is the newest release of \" SB_APP_NAME \".\""), "check.cpp's newest line");
         CHECK(!Has(check, "release of SpeedBreaker"), "check.cpp: no fixed name");
-        CHECK(Has(Read(rt + "ui/update_dialog.cpp"), "\"Asks GitHub whether a newer \" SB_APP_NAME \" is out."), "update_dialog.cpp");
+        const std::string dialog = Read(rt + "ui/update_dialog.cpp");
+        CHECK(Has(dialog, "\"Asks GitHub whether a newer \"") && Has(dialog, "SB_APP_NAME")
+                && Has(dialog, "\" is out. The game goes online only when you press this, "),
+            "update_dialog.cpp");
     }
 
     // The Windows download: each game's exe name (runtime/CMakeLists.txt),

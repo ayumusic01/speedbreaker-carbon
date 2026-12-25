@@ -8,6 +8,7 @@
 // OK, A, B, Start or Esc closes it, and the window's close button too.
 #include <stdafx.h>
 #include "ui.h"
+#include "i18n.h"
 #include "quit_game.h"
 
 #include <imgui.h>
@@ -66,7 +67,7 @@ namespace ui
                 ImGui::Dummy(ImVec2(0, kSpaceS * s));
                 if (page.firstFrame)
                     ImGui::SetKeyboardFocusHere();
-                bool quit = ImGui::Button("Quit");
+                bool quit = ImGui::Button(UI_TR("Quit", "退出"));
                 if (quit || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false) || ImGui::IsKeyPressed(ImGuiKey_Escape, false)
                     || ImGui::IsKeyPressed(ImGuiKey_GamepadStart, false))
                     page.quit = true;

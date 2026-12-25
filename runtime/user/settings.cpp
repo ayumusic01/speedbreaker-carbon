@@ -1,5 +1,6 @@
 // SpeedBreaker runtime. GPL-3.0-or-later (see COPYING). See settings.h.
 #include "settings.h"
+#include <ui/i18n.h>
 #include <user/paths.h>
 #include <game/game_info.h>
 #include <game/language.h>  // Settings > Game > Language: the languages
@@ -71,10 +72,10 @@ namespace settings
         constexpr bool kFsr1Offered = true;
 #endif
         constexpr EnumEntry kScalingEntries[] = {
-            { int32_t(ScalingMode::Bicubic), "bicubic", "Bicubic" },
-            { int32_t(ScalingMode::Linear), "linear", "Bilinear" },
+            { int32_t(ScalingMode::Bicubic), "bicubic", UI_TR("Bicubic", "双三次") },
+            { int32_t(ScalingMode::Linear), "linear", UI_TR("Bilinear", "双线性") },
 #if !(defined(__APPLE__) && TARGET_OS_IOS)
-            { int32_t(ScalingMode::Fsr1), "fsr1", "FSR 1" },
+            { int32_t(ScalingMode::Fsr1), "fsr1", UI_TR("FSR 1", "FSR 1") },
 #endif
         };
 
@@ -83,15 +84,15 @@ namespace settings
         // steps a frame, so the game keeps its speed). Auto switches between
         // the two (video/frame_rate.h). First, as the other Autos are.
         constexpr EnumEntry kFrameRateEntries[] = {
-            { kFrameRateAuto, "auto", "Auto" },
-            { 60, "60", "60 fps" },
-            { 30, "30", "30 fps" },
+            { kFrameRateAuto, "auto", UI_TR("Auto", "自动") },
+            { 60, "60", UI_TR("60 fps", "60 帧/秒") },
+            { 30, "30", UI_TR("30 fps", "30 帧/秒") },
         };
 
         // Screen Resolution (iOS): the drawables at this percentage of the
         // screen's pixels each way (video/presenter.cpp's present scale).
         constexpr EnumEntry kPresentScaleEntries[] = {
-            { 100, "100", "Full" },
+            { 100, "100", UI_TR("Full", "完整") },
             { 75, "75", "75%" },
         };
 
@@ -108,9 +109,13 @@ namespace settings
 
         // Smooth Motion's description: the screens it draws for (video::HfrOffered).
 #if defined(__APPLE__)
-        constexpr const char* kSmoothMotionDescription = "Up to 120 fps on a 120 Hz screen (ProMotion): the game still runs at 60 steps a second, and a picture between each two is drawn from the poses either side. A little more delay and power. Heavy scenes drop to an even 60 for a while; off at 30 fps.";
+        constexpr const char* kSmoothMotionDescription = UI_TR(
+            "Up to 120 fps on a 120 Hz screen (ProMotion): the game still runs at 60 steps a second, and a picture between each two is drawn from the poses either side. A little more delay and power. Heavy scenes drop to an even 60 for a while; off at 30 fps.",
+            "在 120 Hz 屏幕（ProMotion）上最高 120 帧/秒：游戏仍以每秒 60 步运行，根据前后两帧姿态插值生成中间画面。会略微增加延迟和功耗；复杂场景会暂时回落到稳定的 60 帧；30 帧时关闭。");
 #else
-        constexpr const char* kSmoothMotionDescription = "Up to 120 fps on a 120 Hz screen, or 90 on a 90 Hz one (not on a Steam Deck): the game still runs at 60 steps a second, and a picture between each two is drawn from the poses either side. A little more delay and power. Heavy scenes drop to an even 60 for a while; off at 30 fps and with variable refresh.";
+        constexpr const char* kSmoothMotionDescription = UI_TR(
+            "Up to 120 fps on a 120 Hz screen, or 90 on a 90 Hz one (not on a Steam Deck): the game still runs at 60 steps a second, and a picture between each two is drawn from the poses either side. A little more delay and power. Heavy scenes drop to an even 60 for a while; off at 30 fps and with variable refresh.",
+            "在 120 Hz 屏幕上最高 120 帧/秒，90 Hz 屏幕上最高 90 帧/秒（Steam Deck 除外）：游戏仍以每秒 60 步运行，根据前后两帧姿态插值生成中间画面。会略微增加延迟和功耗；复杂场景会暂时回落到稳定的 60 帧；30 帧和可变刷新率时关闭。");
 #endif
 
         // Settings > Game > Language: game/language.h's table, in its order.
@@ -172,8 +177,8 @@ namespace settings
 #endif
 
         constexpr EnumEntry kHdrFormatEntries[] = {
-            { 0, "auto", "Auto" },
-            { 1, "edr", "Extended Linear" },
+            { 0, "auto", UI_TR("Auto", "自动") },
+            { 1, "edr", UI_TR("Extended Linear", "扩展线性") },
             { 2, "hdr10", "HDR10 (PQ)" },
         };
 
@@ -184,15 +189,15 @@ namespace settings
         };
 
         constexpr EnumEntry kHdrPaperWhiteEntries[] = {
-            { 0, "auto", "Auto" },
-            { 100, "100", "100 nits" },
-            { 200, "200", "200 nits" },
-            { 300, "300", "300 nits" },
-            { 400, "400", "400 nits" },
+            { 0, "auto", UI_TR("Auto", "自动") },
+            { 100, "100", UI_TR("100 nits", "100 尼特") },
+            { 200, "200", UI_TR("200 nits", "200 尼特") },
+            { 300, "300", UI_TR("300 nits", "300 尼特") },
+            { 400, "400", UI_TR("400 nits", "400 尼特") },
         };
 
         constexpr EnumEntry kAspectEntries[] = {
-            { int32_t(AspectMode::Auto), "auto", "Fill Screen" },
+            { int32_t(AspectMode::Auto), "auto", UI_TR("Fill Screen", "铺满屏幕") },
             { int32_t(AspectMode::Widescreen), "16:9", "16:9" },
         };
 
@@ -200,7 +205,7 @@ namespace settings
         // settings.toml and NFSMW_RESOLUTION hold, so older files read as
         // before.
         constexpr EnumEntry kResolutionEntries[] = {
-            { kResolutionAuto, "auto", "Auto" },
+            { kResolutionAuto, "auto", UI_TR("Auto", "自动") },
             { 2, "1x", "1x (720p)" },
             { 3, "1.5x", "1.5x (1080p)" },
             { 4, "2x", "2x (1440p)" },
@@ -214,13 +219,13 @@ namespace settings
         };
 
         constexpr EnumEntry kAnisotropyEntries[] = {
-            { kAnisotropyAuto, "auto", "Auto" },
-            { 1, "off", "Off" },
+            { kAnisotropyAuto, "auto", UI_TR("Auto", "自动") },
+            { 1, "off", UI_TR("Off", "关闭") },
             { 2, "2x", "2x" },
             { 4, "4x", "4x" },
             { 8, "8x", "8x" },
             { 16, "16x", "16x" },
-            { kAnisotropyGame, "game", "Original" },
+            { kAnisotropyGame, "game", UI_TR("Original", "原始") },
         };
 
         // Settings > Wheel > Steering Range: the degrees of the wheel's
@@ -234,7 +239,7 @@ namespace settings
             { 540, "540", "540" },
             { 720, "720", "720" },
             { 900, "900", "900" },
-            { 0, "all", "All" },
+            { 0, "all", UI_TR("All", "全部") },
         };
 
         // One of the wheel's axes, as the device numbers them: what
@@ -245,7 +250,7 @@ namespace settings
         {
             return { .id = id, .category = Category::Wheel, .type = Type::Int, .apply = Apply::Live, .hidden = true,
                      .table = "wheel", .key = key, .label = label,
-                     .description = "Which of the wheel's axes this is, as the device numbers them. -1: from the device.",
+                     .description = UI_TR("Which of the wheel's axes this is, as the device numbers them. -1: from the device.", "方向盘上该轴对应的设备编号。-1：由设备自动识别。"),
                      .env = env, .defaultValue = -1, .min = -1, .max = 31, .step = 1 };
         }
 
@@ -255,7 +260,7 @@ namespace settings
         {
             return { .id = id, .category = Category::Wheel, .type = Type::Int, .apply = Apply::Live, .hidden = true,
                      .table = "wheel", .key = key, .label = label,
-                     .description = "What the pedal's axis reads there, as Calibrate measured it.",
+                     .description = UI_TR("What the pedal's axis reads there, as Calibrate measured it.", "校准时测得的该踏板轴在此位置的读数。"),
                      .env = env, .defaultValue = 0, .min = -32768, .max = 32767, .step = 1 };
         }
 
@@ -265,7 +270,7 @@ namespace settings
         {
             return { .id = id, .category = Category::Wheel, .type = Type::Int, .apply = Apply::Live, .hidden = true,
                      .table = "wheel", .key = key, .label = label,
-                     .description = "Which of the wheel's buttons this control is, as Calibrate recorded it.",
+                     .description = UI_TR("Which of the wheel's buttons this control is, as Calibrate recorded it.", "校准时记录的该操作对应的方向盘按键编号。"),
                      .env = env, .defaultValue = -1, .min = -1, .max = 255, .step = 1 };
         }
 
@@ -282,7 +287,7 @@ namespace settings
 
         constexpr Option KeyOption2(Id id, const char* key, const char* label, const char* token)
         {
-            return KeyOption(id, key, label, "A second key for the same control, or none.", token);
+            return KeyOption(id, key, label, UI_TR("A second key for the same control, or none.", "同一操作的第二个按键，或未设置。"), token);
         }
 
 #ifdef SB_GAME_CARBON
@@ -322,273 +327,273 @@ namespace settings
         constexpr Option kOptions[] = {
             // Video
             { .id = Id::Fullscreen, .category = Category::Display, .type = Type::Bool, .apply = Apply::Live, .hidden = kFullscreenHidden,
-              .table = "video", .key = "fullscreen", .label = "Fullscreen",
-              .description = "Fill the screen with a borderless window. Off: a resizable window.",
+              .table = "video", .key = "fullscreen", .label = UI_TR("Fullscreen", "全屏"),
+              .description = UI_TR("Fill the screen with a borderless window. Off: a resizable window.", "以无边框窗口铺满屏幕。关闭：可调整大小的窗口。"),
               .env = "NFSMW_FULLSCREEN", .defaultValue = 0 },
             { .id = Id::VSync, .category = Category::Display, .type = Type::Bool, .apply = Apply::Live,
-              .table = "video", .key = "vsync", .label = "V-Sync",
-              .description = "Show each frame on a display refresh. Off can tear, but frames appear sooner.",
+              .table = "video", .key = "vsync", .label = UI_TR("V-Sync", "垂直同步"),
+              .description = UI_TR("Show each frame on a display refresh. Off can tear, but frames appear sooner.", "在屏幕刷新时显示每一帧。关闭可能出现画面撕裂，但帧显示更及时。"),
               .env = "NFSMW_VSYNC", .defaultValue = 1 },
             { .id = Id::FrameRate, .category = Category::Display, .type = Type::Enum, .apply = Apply::Live,
-              .table = "video", .key = "frame_rate", .label = "Frame Rate",
-              .description = "Auto: 60, or 30 while the device is hot or can't hold 60. A steady 30 feels smoother than a shaky 60 (the Steam Frame's headset). The game keeps its speed.",
+              .table = "video", .key = "frame_rate", .label = UI_TR("Frame Rate", "帧率"),
+              .description = UI_TR("Auto: 60, or 30 while the device is hot or can't hold 60. A steady 30 feels smoother than a shaky 60 (the Steam Frame's headset). The game keeps its speed.", "自动：60 帧；设备过热或无法稳定 60 帧时降为 30 帧。稳定的 30 帧比忽高忽低的 60 帧更流畅（例如 Steam Frame 头显）。游戏速度保持不变。"),
               .env = "NFSMW_FRAME_RATE", .defaultValue = 60, .entries = kFrameRateEntries },
             // HFR (game/hfr.h): pictures between the 60 steps. At launch: the
             // game's command buffers are sized for it when its device is made.
             { .id = Id::SmoothMotion, .category = Category::Display, .type = Type::Bool, .apply = Apply::Restart, .hidden = kSmoothMotionHidden,
-              .table = "video", .key = "smooth_motion", .label = "Smooth Motion",
+              .table = "video", .key = "smooth_motion", .label = UI_TR("Smooth Motion", "流畅补帧"),
               .description = kSmoothMotionDescription,
               .env = "NFSMW_HFR", .defaultValue = 0 },
             { .id = Id::PresentScale, .category = Category::Display, .type = Type::Enum, .apply = Apply::Live, .hidden = kPresentScaleHidden,
-              .table = "video", .key = "present_scale", .label = "Screen Resolution",
-              .description = "75%: the picture and these menus at 3/4 of the screen's resolution each way, scaled up by iOS: a little softer, a little less GPU work.",
+              .table = "video", .key = "present_scale", .label = UI_TR("Screen Resolution", "屏幕分辨率"),
+              .description = UI_TR("75%: the picture and these menus at 3/4 of the screen's resolution each way, scaled up by iOS: a little softer, a little less GPU work.", "75%：画面与菜单的宽高均为屏幕分辨率的 3/4，再由 iOS 放大：略软一些，GPU 负担稍轻。"),
               .env = "NFSMW_SCREEN_RESOLUTION", .defaultValue = 100, .entries = kPresentScaleEntries },
             { .id = Id::AntiAliasing, .category = Category::Graphics, .type = Type::Bool, .apply = Apply::Live,
-              .table = "video", .key = "anti_aliasing", .label = "Anti-Aliasing",
-              .description = "Smooth jagged edges (the 360 used 2x MSAA; this is an FXAA-style pass).",
+              .table = "video", .key = "anti_aliasing", .label = UI_TR("Anti-Aliasing", "抗锯齿"),
+              .description = UI_TR("Smooth jagged edges (the 360 used 2x MSAA; this is an FXAA-style pass).", "平滑锯齿边缘（Xbox 360 使用 2x MSAA；此处为类似 FXAA 的后处理）。"),
               .env = "NFSMW_AA", .defaultValue = 1 },
             { .id = Id::Scaling, .category = Category::Graphics, .type = Type::Enum, .apply = Apply::Live,
-              .table = "video", .key = "scaling", .label = "Upscaling",
+              .table = "video", .key = "scaling", .label = UI_TR("Upscaling", "画面放大"),
               .description = kFsr1Offered
-                  ? "How the game's picture is enlarged to the window. Bicubic is sharp, bilinear softer. FSR 1 (AMD FidelityFX Super Resolution 1) keeps curves, wires and diagonals smooth when the window is much larger than the Internal Resolution (1x on a 1440p or 4K screen), for a little more GPU time."
-                  : "How the game's picture is enlarged to the screen. Bicubic is sharp, bilinear softer.",
+                  ? UI_TR("How the game's picture is enlarged to the window. Bicubic is sharp, bilinear softer. FSR 1 (AMD FidelityFX Super Resolution 1) keeps curves, wires and diagonals smooth when the window is much larger than the Internal Resolution (1x on a 1440p or 4K screen), for a little more GPU time.", "游戏画面放大到窗口的方式。双三次更锐利，双线性更柔和。当窗口远大于内部分辨率时（如 1440p 或 4K 屏幕上的 1x），FSR 1（AMD FidelityFX Super Resolution 1）可保持曲线、线缆与斜线平滑，代价是稍多 GPU 开销。")
+                  : UI_TR("How the game's picture is enlarged to the screen. Bicubic is sharp, bilinear softer.", "游戏画面放大到屏幕的方式。双三次更锐利，双线性更柔和。"),
               .env = "NFSMW_SCALING", .defaultValue = double(ScalingMode::Bicubic), .entries = kScalingEntries },
             { .id = Id::AspectRatio, .category = Category::Display, .type = Type::Enum, .apply = Apply::Live,
-              .table = "video", .key = "aspect_ratio", .label = "Aspect Ratio",
-              .description = "Fill other screen shapes: a wider view on an ultrawide, a taller one on a Steam Deck or a 4:3 iPad, the HUD at 16:9. Or 16:9 with bars.",
+              .table = "video", .key = "aspect_ratio", .label = UI_TR("Aspect Ratio", "画面比例"),
+              .description = UI_TR("Fill other screen shapes: a wider view on an ultrawide, a taller one on a Steam Deck or a 4:3 iPad, the HUD at 16:9. Or 16:9 with bars.", "适配其他屏幕形状：超宽屏可看到更宽的视野，Steam Deck 或 4:3 iPad 显示更高的画面，HUD 保持 16:9。也可选 16:9 加黑边。"),
               .env = "NFSMW_ASPECT", .defaultValue = double(AspectMode::Auto), .entries = kAspectEntries },
             // Brightness: a power curve on the game's picture, -5..+5 (video/display_tone.h).
             { .id = Id::Brightness, .category = Category::Display, .type = Type::Int, .apply = Apply::Live,
-              .table = "video", .key = "brightness", .label = "Brightness",
-              .description = "Lighter or darker shadows and mid-tones, a gentle step at a time, as a TV's brightness. Black and white stay put. 0 is the original picture.",
+              .table = "video", .key = "brightness", .label = UI_TR("Brightness", "亮度"),
+              .description = UI_TR("Lighter or darker shadows and mid-tones, a gentle step at a time, as a TV's brightness. Black and white stay put. 0 is the original picture.", "像电视亮度一样，以小幅步进调亮或调暗阴影与中间调；纯黑和纯白不变。0 为原始画面。"),
               .env = "NFSMW_BRIGHTNESS", .defaultValue = 0, .min = -5, .max = 5, .step = 1 },
             { .id = Id::DisplayGamma, .category = Category::Display, .type = Type::Bool, .apply = Apply::Live,
-              .table = "video", .key = "xbox_display_gamma", .label = "Xbox 360 Display Gamma",
-              .description = "The gamma ramp the game itself sets for a real Xbox 360's TV output: a little deeper shadows and brighter mid-tones, as on the console. " SB_GAME_GAMMA_OFF,
+              .table = "video", .key = "xbox_display_gamma", .label = UI_TR("Xbox 360 Display Gamma", "Xbox 360 显示伽马"),
+              .description = UI_TR("The gamma ramp the game itself sets for a real Xbox 360's TV output: a little deeper shadows and brighter mid-tones, as on the console. ", "游戏为真实 Xbox 360 电视输出设置的伽马曲线：阴影略深、中间调更亮，与主机上一致。") SB_GAME_GAMMA_OFF,
               .env = "NFSMW_DISPLAY_GAMMA", .defaultValue = 1 },
             { .id = Id::CoolerColors, .category = Category::Display, .type = Type::Bool, .apply = Apply::Live, .hidden = kCoolerColorsHidden,
               .forced = kCoolerColorsHidden,
-              .table = "video", .key = "cooler_colors", .label = "Cooler Colors",
-              .description = "A cooler picture with less of the game's yellow: blue raised, red and green lowered a little, over the whole game picture (menus and movies too). Off: the game's own colors, as on the Xbox 360.",
+              .table = "video", .key = "cooler_colors", .label = UI_TR("Cooler Colors", "偏冷色调"),
+              .description = UI_TR("A cooler picture with less of the game's yellow: blue raised, red and green lowered a little, over the whole game picture (menus and movies too). Off: the game's own colors, as on the Xbox 360.", "降低游戏原版的黄色调，让画面偏冷：提高蓝色、略降红色和绿色，作用于整个游戏画面（包括菜单和影片）。关闭：与 Xbox 360 一致的原始色彩。"),
               .env = "NFSMW_COOLER_COLORS", .defaultValue = 0 },
             { .id = Id::Hdr, .category = Category::Display, .type = Type::Bool, .apply = Apply::Live, .hidden = kHdrHidden,
-              .table = "video", .key = "hdr", .label = "HDR Output",
-              .description = "Brighter highlights on an HDR display (extended dynamic range). The game's own picture, including its front end, follows the highlights; this settings overlay stays at standard brightness. Off: the standard-range picture.",
+              .table = "video", .key = "hdr", .label = UI_TR("HDR Output", "HDR 输出"),
+              .description = UI_TR("Brighter highlights on an HDR display (extended dynamic range). The game's own picture, including its front end, follows the highlights; this settings overlay stays at standard brightness. Off: the standard-range picture.", "在 HDR 显示器上呈现更明亮的高光（扩展动态范围）。游戏画面（含前端菜单）会跟随高光，此设置界面保持标准亮度。关闭：标准动态范围画面。"),
               .env = "NFSMW_HDR", .defaultValue = 0 },
             { .id = Id::HdrFormat, .category = Category::Display, .type = Type::Enum, .apply = Apply::Live, .hidden = kHdrFormatHidden,
-              .table = "video", .key = "hdr_format", .label = "HDR Format",
-              .description = "How HDR is sent. Auto: Extended Linear on a display that reports HDR capability, otherwise standard range. HDR10 (PQ) sends the PQ signal and metadata; the display's HDR mode still follows macOS.",
+              .table = "video", .key = "hdr_format", .label = UI_TR("HDR Format", "HDR 格式"),
+              .description = UI_TR("How HDR is sent. Auto: Extended Linear on a display that reports HDR capability, otherwise standard range. HDR10 (PQ) sends the PQ signal and metadata; the display's HDR mode still follows macOS.", "HDR 信号的发送方式。自动：显示器支持 HDR 时使用扩展线性，否则使用标准范围。HDR10 (PQ) 发送 PQ 信号及元数据；显示器的 HDR 模式仍由 macOS 控制。"),
               .env = "NFSMW_HDR_FORMAT", .defaultValue = 0, .entries = kHdrFormatEntries },
             { .id = Id::HdrStrength, .category = Category::Display, .type = Type::Enum, .apply = Apply::Live, .hidden = kHdrHidden,
-              .table = "video", .key = "hdr_strength", .label = "HDR Strength",
-              .description = "How far white and highlights go above SDR white: 2x by default, 3x, or 4x. A frame that is mostly white is dimmed toward SDR automatically, so a boot flash or a full-screen logo does not become a 4x flash.",
+              .table = "video", .key = "hdr_strength", .label = UI_TR("HDR Strength", "HDR 强度"),
+              .description = UI_TR("How far white and highlights go above SDR white: 2x by default, 3x, or 4x. A frame that is mostly white is dimmed toward SDR automatically, so a boot flash or a full-screen logo does not become a 4x flash.", "白色与高光超出 SDR 白色的倍数：默认 2x，可选 3x 或 4x。整帧大面积偏白时会自动压回接近 SDR，避免开机闪光或全屏标志变成 4 倍刺眼亮光。"),
               .env = "NFSMW_HDR_STRENGTH", .defaultValue = 2, .entries = kHdrStrengthEntries },
             { .id = Id::HdrPaperWhite, .category = Category::Display, .type = Type::Enum, .apply = Apply::Live, .hidden = kHdrHidden,
-              .table = "video", .key = "hdr_paper_white", .label = "HDR Paper White",
-              .description = "How bright the game's ordinary white is in HDR10, in nits; highlights go HDR Strength times above it. Auto matches the system: 400 on SteamOS and the Steam Deck, 200 on Windows and Linux, 100 on a Mac. Raise it if HDR looks dimmer than the game in SDR.",
+              .table = "video", .key = "hdr_paper_white", .label = UI_TR("HDR Paper White", "HDR 纸白亮度"),
+              .description = UI_TR("How bright the game's ordinary white is in HDR10, in nits; highlights go HDR Strength times above it. Auto matches the system: 400 on SteamOS and the Steam Deck, 200 on Windows and Linux, 100 on a Mac. Raise it if HDR looks dimmer than the game in SDR.", "HDR10 下游戏普通白色的亮度（尼特），高光在此基础上按 HDR 强度倍增。自动与系统一致：SteamOS 与 Steam Deck 为 400，Windows 与 Linux 为 200，Mac 为 100。若 HDR 看起来比 SDR 暗，可调高此项。"),
               .env = "NFSMW_HDR_PAPER_WHITE", .defaultValue = 0, .entries = kHdrPaperWhiteEntries },
             { .id = Id::Sharpening, .category = Category::Graphics, .type = Type::Float, .apply = Apply::Live,
-              .table = "video", .key = "sharpening", .label = "Sharpening",
+              .table = "video", .key = "sharpening", .label = UI_TR("Sharpening", "锐化"),
               .description = kFsr1Offered
-                  ? "Extra sharpness for bicubic and FSR 1 upscaling (for FSR 1, the share of its sharpening pass's full strength). 0 turns it off."
-                  : "Extra sharpness for bicubic upscaling. 0 turns it off.",
+                  ? UI_TR("Extra sharpness for bicubic and FSR 1 upscaling (for FSR 1, the share of its sharpening pass's full strength). 0 turns it off.", "为双三次与 FSR 1 放大增加锐度（对 FSR 1 为锐化通道强度的比例）。0 为关闭。")
+                  : UI_TR("Extra sharpness for bicubic upscaling. 0 turns it off.", "为双三次放大增加锐度。0 为关闭。"),
               .env = "NFSMW_SHARPEN", .defaultValue = 0.3, .min = 0, .max = 1, .step = 0.05 },
             { .id = Id::Anisotropy, .category = Category::Graphics, .type = Type::Enum, .apply = Apply::Live,
-              .table = "video", .key = "anisotropic_filtering", .label = "Anisotropic Filtering",
-              .description = "Keeps roads and walls sharp at a distance. Auto: 16x on a dedicated GPU or an M-series iPad, 4x on other integrated ones.",
+              .table = "video", .key = "anisotropic_filtering", .label = UI_TR("Anisotropic Filtering", "各向异性过滤"),
+              .description = UI_TR("Keeps roads and walls sharp at a distance. Auto: 16x on a dedicated GPU or an M-series iPad, 4x on other integrated ones.", "让远处的路面与墙体保持清晰。自动：独立显卡或 M 系列 iPad 为 16x，其他集成显卡为 4x。"),
               .env = "NFSMW_ANISOTROPY", .defaultValue = kAnisotropyAuto, .min = 1, .max = 16, .entries = kAnisotropyEntries },
             { .id = Id::Mipmaps, .category = Category::Graphics, .type = Type::Bool, .apply = Apply::Live,
-              .table = "video", .key = "mipmaps", .label = "Mipmaps",
-              .description = "Use the game's smaller textures in the distance, so they don't shimmer.",
+              .table = "video", .key = "mipmaps", .label = UI_TR("Mipmaps", "Mipmap 贴图"),
+              .description = UI_TR("Use the game's smaller textures in the distance, so they don't shimmer.", "远处使用游戏自带的小尺寸贴图，避免闪烁。"),
               .env = "NFSMW_TEXTURE_MIPS", .defaultValue = 1 },
             { .id = Id::InternalResolution, .category = Category::Graphics, .type = Type::Enum, .apply = Apply::Live,
-              .table = "video", .key = "internal_resolution", .label = "Internal Resolution",
-              .description = "Render the 3D scene above the 360's 720p. 1.5x is 1080p, a little over half the pixels of 2x. On a screen of another shape filled by Fill Screen, each step renders that shape: 1x on a Steam Deck is its own 1280x800. " SB_GAME_AUTO_RESOLUTION,
+              .table = "video", .key = "internal_resolution", .label = UI_TR("Internal Resolution", "内部分辨率"),
+              .description = UI_TR("Render the 3D scene above the 360's 720p. 1.5x is 1080p, a little over half the pixels of 2x. On a screen of another shape filled by Fill Screen, each step renders that shape: 1x on a Steam Deck is its own 1280x800. ", "以高于 Xbox 360 的 720p 渲染 3D 场景。1.5x 为 1080p，像素数略多于 2x 的一半。在采用「铺满屏幕」的其他比例屏幕上，每档都按该屏幕形状渲染：Steam Deck 的 1x 即其原生 1280x800。") SB_GAME_AUTO_RESOLUTION,
               .env = "NFSMW_RESOLUTION", .defaultValue = kResolutionAuto, .entries = kResolutionEntries },
             { .id = Id::ShadowResolution, .category = Category::Graphics, .type = Type::Enum, .apply = Apply::Live,
               .hidden = kShadowResolutionHidden, .forced = kShadowResolutionHidden,
-              .table = "video", .key = "shadow_resolution", .label = "Shadow Resolution",
-              .description = "Sharper sun shadows: draw the game's 1600x1600 shadow map at 1.5x or 2x. 1x is as on the Xbox 360. Higher settings use more GPU time and memory.",
+              .table = "video", .key = "shadow_resolution", .label = UI_TR("Shadow Resolution", "阴影分辨率"),
+              .description = UI_TR("Sharper sun shadows: draw the game's 1600x1600 shadow map at 1.5x or 2x. 1x is as on the Xbox 360. Higher settings use more GPU time and memory.", "让阳光阴影更清晰：以 1.5x 或 2x 绘制游戏原本 1600x1600 的阴影贴图。1x 与 Xbox 360 一致；更高档位会占用更多 GPU 时间和显存。"),
               .env = "NFSMW_SHADOW_RESOLUTION", .defaultValue = kShadowResolutionDefault, .entries = kShadowResolutionEntries },
             { .id = Id::WindowWidth, .category = Category::Display, .type = Type::Int, .apply = Apply::Restart, .hidden = true,
-              .table = "video", .key = "window_width", .label = "Window Width",
-              .description = "The window's width when the game starts.",
+              .table = "video", .key = "window_width", .label = UI_TR("Window Width", "窗口宽度"),
+              .description = UI_TR("The window's width when the game starts.", "游戏启动时的窗口宽度。"),
               .env = "NFSMW_WINDOW", .envField = 1, .defaultValue = 1280, .min = 320, .max = 16384, .step = 1, .unit = "px" },
             { .id = Id::WindowHeight, .category = Category::Display, .type = Type::Int, .apply = Apply::Restart, .hidden = true,
-              .table = "video", .key = "window_height", .label = "Window Height",
-              .description = "The window's height when the game starts.",
+              .table = "video", .key = "window_height", .label = UI_TR("Window Height", "窗口高度"),
+              .description = UI_TR("The window's height when the game starts.", "游戏启动时的窗口高度。"),
               .env = "NFSMW_WINDOW", .envField = 2, .defaultValue = 720, .min = 200, .max = 16384, .step = 1, .unit = "px" },
             // Audio
             { .id = Id::MasterVolume, .category = Category::Audio, .type = Type::Int, .apply = Apply::Live,
-              .table = "audio", .key = "master_volume", .label = "Master Volume",
-              .description = "The volume of all game audio.",
+              .table = "audio", .key = "master_volume", .label = UI_TR("Master Volume", "主音量"),
+              .description = UI_TR("The volume of all game audio.", "游戏所有音频的音量。"),
               .env = "NFSMW_VOLUME", .defaultValue = 100, .min = 0, .max = 100, .step = 5, .unit = "%" },
             { .id = Id::Mute, .category = Category::Audio, .type = Type::Bool, .apply = Apply::Live,
-              .table = "audio", .key = "mute", .label = "Mute",
-              .description = "Silence all game audio.",
+              .table = "audio", .key = "mute", .label = UI_TR("Mute", "静音"),
+              .description = UI_TR("Silence all game audio.", "关闭游戏全部音频。"),
               .env = "NFSMW_MUTE", .defaultValue = 0 },
             { .id = Id::MuteInBackground, .category = Category::Audio, .type = Type::Bool, .apply = Apply::Live,
-              .table = "audio", .key = "mute_in_background", .label = "Mute in Background",
-              .description = "Silence the game while its window isn't focused.",
+              .table = "audio", .key = "mute_in_background", .label = UI_TR("Mute in Background", "后台静音"),
+              .description = UI_TR("Silence the game while its window isn't focused.", "游戏窗口未获得焦点时静音。"),
               .env = "NFSMW_MUTE_UNFOCUSED", .defaultValue = 0 },
             // Input
             { .id = Id::StickDeadzone, .category = Category::Input, .type = Type::Float, .apply = Apply::Live,
-              .table = "input", .key = "stick_deadzone", .label = "Stick Deadzone",
-              .description = "How far a stick moves before the game sees it. Raise it if the car steers by itself.",
+              .table = "input", .key = "stick_deadzone", .label = UI_TR("Stick Deadzone", "摇杆死区"),
+              .description = UI_TR("How far a stick moves before the game sees it. Raise it if the car steers by itself.", "摇杆需移动多大距离才会被游戏识别。若车辆自动跑偏，可调高此项。"),
               .env = "NFSMW_DEADZONE", .defaultValue = 0.08, .min = 0, .max = 0.9, .step = 0.01, .unit = "%" },
             { .id = Id::TriggerDeadzone, .category = Category::Input, .type = Type::Float, .apply = Apply::Live,
-              .table = "input", .key = "trigger_deadzone", .label = "Trigger Deadzone",
-              .description = "How far a trigger is pressed before it counts.",
+              .table = "input", .key = "trigger_deadzone", .label = UI_TR("Trigger Deadzone", "扳机死区"),
+              .description = UI_TR("How far a trigger is pressed before it counts.", "扳机需按下多少才会被识别。"),
               .env = "NFSMW_TRIGGER_DEADZONE", .defaultValue = 0.02, .min = 0, .max = 0.9, .step = 0.01, .unit = "%" },
             { .id = Id::Vibration, .category = Category::Input, .type = Type::Bool, .apply = Apply::Live,
-              .table = "input", .key = "vibration", .label = "Vibration",
-              .description = "Controller rumble, and the knocks a steering wheel's force feedback passes on (Settings > Wheel).",
+              .table = "input", .key = "vibration", .label = UI_TR("Vibration", "震动"),
+              .description = UI_TR("Controller rumble, and the knocks a steering wheel's force feedback passes on (Settings > Wheel).", "手柄震动，以及方向盘力反馈传递的冲击感（设置 > 方向盘）。"),
               .env = "NFSMW_VIBRATION", .defaultValue = 1 },
             // Wheel (Settings > Wheel; hid/wheel_map.h and hid/wheel.cpp
             // read them). The page shows only while a wheel is connected.
             { .id = Id::Wheel, .category = Category::Wheel, .type = Type::Bool, .apply = Apply::Live,
-              .table = "wheel", .key = "enabled", .label = "Steering Wheel",
-              .description = "Drive with a connected USB steering wheel. Off: the game ignores it and a controller or the keyboard plays, but it still works these menus.",
+              .table = "wheel", .key = "enabled", .label = UI_TR("Steering Wheel", "方向盘"),
+              .description = UI_TR("Drive with a connected USB steering wheel. Off: the game ignores it and a controller or the keyboard plays, but it still works these menus.", "使用已连接的 USB 方向盘驾驶。关闭：游戏忽略方向盘，改用手柄或键盘，但方向盘仍可操作此设置菜单。"),
               .env = "NFSMW_WHEEL", .defaultValue = 1 },
             { .id = Id::SteeringRange, .category = Category::Wheel, .type = Type::Enum, .apply = Apply::Live,
-              .table = "wheel", .key = "steering_range", .label = "Steering Range",
-              .description = "How far you turn the wheel, lock to lock, for the car's full lock. 360 suits this game, which was made for a pad: half a turn each way. More is slower to steer; All uses the whole turn. The degrees assume a 900-degree wheel, as the G29 is.",
+              .table = "wheel", .key = "steering_range", .label = UI_TR("Steering Range", "转向范围"),
+              .description = UI_TR("How far you turn the wheel, lock to lock, for the car's full lock. 360 suits this game, which was made for a pad: half a turn each way. More is slower to steer; All uses the whole turn. The degrees assume a 900-degree wheel, as the G29 is.", "从一端打到另一端、对应车辆满舵所需的方向盘转动角度。本作为手柄设计，360 度（左右各半圈）最合适；角度越大转向越慢；「全部」使用完整行程。角度按 G29 这类 900 度方向盘计算。"),
               .env = "NFSMW_STEERING_RANGE", .defaultValue = 360, .min = 0, .max = 900, .entries = kSteeringRangeEntries },
             { .id = Id::InvertSteering, .category = Category::Wheel, .type = Type::Bool, .apply = Apply::Live,
-              .table = "wheel", .key = "invert_steering", .label = "Invert Steering",
-              .description = "For a wheel whose axis runs the other way: turning left steers left again. Calibrate sets this for you.",
+              .table = "wheel", .key = "invert_steering", .label = UI_TR("Invert Steering", "反转转向"),
+              .description = UI_TR("For a wheel whose axis runs the other way: turning left steers left again. Calibrate sets this for you.", "适用于轴向相反的方向盘：左转重新对应向左转向。校准会自动设置此项。"),
               .env = "NFSMW_INVERT_STEERING", .defaultValue = 0 },
             { .id = Id::SteeringDeadzone, .category = Category::Wheel, .type = Type::Float, .apply = Apply::Live,
-              .table = "wheel", .key = "steering_deadzone", .label = "Steering Deadzone",
-              .description = "How far the wheel turns before the game sees it. A wheel needs none; raise it only if the car pulls to one side.",
+              .table = "wheel", .key = "steering_deadzone", .label = UI_TR("Steering Deadzone", "转向死区"),
+              .description = UI_TR("How far the wheel turns before the game sees it. A wheel needs none; raise it only if the car pulls to one side.", "方向盘需转动多少才会被游戏识别。通常无需设置；仅当车辆持续偏向一侧时调高。"),
               .env = "NFSMW_STEERING_DEADZONE", .defaultValue = 0, .min = 0, .max = 0.3, .step = 0.01, .unit = "%" },
             { .id = Id::SteeringResponse, .category = Category::Wheel, .type = Type::Float, .apply = Apply::Live,
-              .table = "wheel", .key = "steering_response", .label = "Steering Response",
-              .description = "1.00 steers in step with the wheel, and suits most. Above 1.00 calms the centre for holding a straight, and sharpens the last of the turn. Below 1.00 makes the centre twitchy: at 0.50 the first tenth of the steering is within 2 degrees of straight.",
+              .table = "wheel", .key = "steering_response", .label = UI_TR("Steering Response", "转向响应"),
+              .description = UI_TR("1.00 steers in step with the wheel, and suits most. Above 1.00 calms the centre for holding a straight, and sharpens the last of the turn. Below 1.00 makes the centre twitchy: at 0.50 the first tenth of the steering is within 2 degrees of straight.", "1.00 与方向盘转动同步，适合多数情况。高于 1.00 会让中间位置更稳、便于直行，同时让末端转向更灵敏。低于 1.00 会让中间位置过于敏感：0.50 时前十分之一行程仅对应 2 度以内转向。"),
               .env = "NFSMW_STEERING_RESPONSE", .defaultValue = 1.0, .min = 0.5, .max = 2.0, .step = 0.05 },
             { .id = Id::ForceFeedback, .category = Category::Wheel, .type = Type::Int, .apply = Apply::Live,
-              .table = "wheel", .key = "force_feedback", .label = "Force Feedback",
-              .description = "How strongly the knocks the game asks for reach the wheel. Needs a wheel whose force feedback this system drives; Vibration (Input) turns it off too.",
+              .table = "wheel", .key = "force_feedback", .label = UI_TR("Force Feedback", "力反馈"),
+              .description = UI_TR("How strongly the knocks the game asks for reach the wheel. Needs a wheel whose force feedback this system drives; Vibration (Input) turns it off too.", "游戏请求的冲击感传到方向盘上的强度。需要本系统能驱动其力反馈的方向盘；「震动」（输入）也会将其关闭。"),
               .env = "NFSMW_FORCE_FEEDBACK", .defaultValue = 100, .min = 0, .max = 100, .step = 5, .unit = "%" },
             { .id = Id::CenteringForce, .category = Category::Wheel, .type = Type::Int, .apply = Apply::Live,
-              .table = "wheel", .key = "centering_force", .label = "Centering Force",
-              .description = "How hard the wheel pulls back to straight ahead. A wheel with no spring of its own needs this; it needs force feedback too.",
+              .table = "wheel", .key = "centering_force", .label = UI_TR("Centering Force", "回正力"),
+              .description = UI_TR("How hard the wheel pulls back to straight ahead. A wheel with no spring of its own needs this; it needs force feedback too.", "方向盘自动回正的力度。没有自带回正弹簧的方向盘需要此项，且需开启力反馈。"),
               .env = "NFSMW_WHEEL_CENTERING", .defaultValue = 50, .min = 0, .max = 100, .step = 5, .unit = "%" },
             // The axes Settings > Wheel > Calibrate assigned, as the device
             // numbers them; -1: work them out from the device itself
             // (hid/wheel_map.h's Detect).
-            WheelAxis(Id::WheelSteerAxis, "steer_axis", "Steering Axis", "NFSMW_WHEEL_STEER_AXIS"),
-            WheelAxis(Id::WheelThrottleAxis, "throttle_axis", "Throttle Axis", "NFSMW_WHEEL_THROTTLE_AXIS"),
-            WheelAxis(Id::WheelBrakeAxis, "brake_axis", "Brake Axis", "NFSMW_WHEEL_BRAKE_AXIS"),
-            WheelAxis(Id::WheelClutchAxis, "clutch_axis", "Clutch Axis", "NFSMW_WHEEL_CLUTCH_AXIS"),
-            WheelPoint(Id::ThrottleRest, "throttle_rest", "Throttle at Rest", "NFSMW_WHEEL_THROTTLE_REST"),
-            WheelPoint(Id::ThrottleFull, "throttle_full", "Throttle Pressed", "NFSMW_WHEEL_THROTTLE_FULL"),
-            WheelPoint(Id::BrakeRest, "brake_rest", "Brake at Rest", "NFSMW_WHEEL_BRAKE_REST"),
-            WheelPoint(Id::BrakeFull, "brake_full", "Brake Pressed", "NFSMW_WHEEL_BRAKE_FULL"),
-            WheelPoint(Id::ClutchRest, "clutch_rest", "Clutch at Rest", "NFSMW_WHEEL_CLUTCH_REST"),
-            WheelPoint(Id::ClutchFull, "clutch_full", "Clutch Pressed", "NFSMW_WHEEL_CLUTCH_FULL"),
-            WheelPoint(Id::SteerLeft, "steer_left", "Steering Full Left", "NFSMW_WHEEL_STEER_LEFT"),
-            WheelPoint(Id::SteerRight, "steer_right", "Steering Full Right", "NFSMW_WHEEL_STEER_RIGHT"),
-            WheelButton(Id::ButtonA, "button_a", "A Button", "NFSMW_WHEEL_BUTTON_A"),
-            WheelButton(Id::ButtonB, "button_b", "B Button", "NFSMW_WHEEL_BUTTON_B"),
-            WheelButton(Id::ButtonX, "button_x", "X Button", "NFSMW_WHEEL_BUTTON_X"),
-            WheelButton(Id::ButtonY, "button_y", "Y Button", "NFSMW_WHEEL_BUTTON_Y"),
-            WheelButton(Id::ButtonLB, "button_lb", "LB Button", "NFSMW_WHEEL_BUTTON_LB"),
-            WheelButton(Id::ButtonRB, "button_rb", "RB Button", "NFSMW_WHEEL_BUTTON_RB"),
-            WheelButton(Id::ButtonBack, "button_back", "Back Button", "NFSMW_WHEEL_BUTTON_BACK"),
-            WheelButton(Id::ButtonStart, "button_start", "Start Button", "NFSMW_WHEEL_BUTTON_START"),
-            WheelButton(Id::ButtonLS, "button_ls", "Left Stick Click", "NFSMW_WHEEL_BUTTON_LS"),
-            WheelButton(Id::ButtonRS, "button_rs", "Right Stick Click", "NFSMW_WHEEL_BUTTON_RS"),
-            WheelButton(Id::ButtonShiftUp, "button_shift_up", "Shift Up", "NFSMW_WHEEL_BUTTON_SHIFT_UP"),
-            WheelButton(Id::ButtonShiftDown, "button_shift_down", "Shift Down", "NFSMW_WHEEL_BUTTON_SHIFT_DOWN"),
+            WheelAxis(Id::WheelSteerAxis, "steer_axis", UI_TR("Steering Axis", "转向轴"), "NFSMW_WHEEL_STEER_AXIS"),
+            WheelAxis(Id::WheelThrottleAxis, "throttle_axis", UI_TR("Throttle Axis", "油门轴"), "NFSMW_WHEEL_THROTTLE_AXIS"),
+            WheelAxis(Id::WheelBrakeAxis, "brake_axis", UI_TR("Brake Axis", "刹车轴"), "NFSMW_WHEEL_BRAKE_AXIS"),
+            WheelAxis(Id::WheelClutchAxis, "clutch_axis", UI_TR("Clutch Axis", "离合轴"), "NFSMW_WHEEL_CLUTCH_AXIS"),
+            WheelPoint(Id::ThrottleRest, "throttle_rest", UI_TR("Throttle at Rest", "油门松开位置"), "NFSMW_WHEEL_THROTTLE_REST"),
+            WheelPoint(Id::ThrottleFull, "throttle_full", UI_TR("Throttle Pressed", "油门踩到底位置"), "NFSMW_WHEEL_THROTTLE_FULL"),
+            WheelPoint(Id::BrakeRest, "brake_rest", UI_TR("Brake at Rest", "刹车松开位置"), "NFSMW_WHEEL_BRAKE_REST"),
+            WheelPoint(Id::BrakeFull, "brake_full", UI_TR("Brake Pressed", "刹车踩到底位置"), "NFSMW_WHEEL_BRAKE_FULL"),
+            WheelPoint(Id::ClutchRest, "clutch_rest", UI_TR("Clutch at Rest", "离合松开位置"), "NFSMW_WHEEL_CLUTCH_REST"),
+            WheelPoint(Id::ClutchFull, "clutch_full", UI_TR("Clutch Pressed", "离合踩到底位置"), "NFSMW_WHEEL_CLUTCH_FULL"),
+            WheelPoint(Id::SteerLeft, "steer_left", UI_TR("Steering Full Left", "方向盘左极限"), "NFSMW_WHEEL_STEER_LEFT"),
+            WheelPoint(Id::SteerRight, "steer_right", UI_TR("Steering Full Right", "方向盘右极限"), "NFSMW_WHEEL_STEER_RIGHT"),
+            WheelButton(Id::ButtonA, "button_a", UI_TR("A Button", "A 键"), "NFSMW_WHEEL_BUTTON_A"),
+            WheelButton(Id::ButtonB, "button_b", UI_TR("B Button", "B 键"), "NFSMW_WHEEL_BUTTON_B"),
+            WheelButton(Id::ButtonX, "button_x", UI_TR("X Button", "X 键"), "NFSMW_WHEEL_BUTTON_X"),
+            WheelButton(Id::ButtonY, "button_y", UI_TR("Y Button", "Y 键"), "NFSMW_WHEEL_BUTTON_Y"),
+            WheelButton(Id::ButtonLB, "button_lb", UI_TR("LB Button", "LB 键"), "NFSMW_WHEEL_BUTTON_LB"),
+            WheelButton(Id::ButtonRB, "button_rb", UI_TR("RB Button", "RB 键"), "NFSMW_WHEEL_BUTTON_RB"),
+            WheelButton(Id::ButtonBack, "button_back", UI_TR("Back Button", "Back 键"), "NFSMW_WHEEL_BUTTON_BACK"),
+            WheelButton(Id::ButtonStart, "button_start", UI_TR("Start Button", "Start 键"), "NFSMW_WHEEL_BUTTON_START"),
+            WheelButton(Id::ButtonLS, "button_ls", UI_TR("Left Stick Click", "按下左摇杆"), "NFSMW_WHEEL_BUTTON_LS"),
+            WheelButton(Id::ButtonRS, "button_rs", UI_TR("Right Stick Click", "按下右摇杆"), "NFSMW_WHEEL_BUTTON_RS"),
+            WheelButton(Id::ButtonShiftUp, "button_shift_up", UI_TR("Shift Up", "升挡"), "NFSMW_WHEEL_BUTTON_SHIFT_UP"),
+            WheelButton(Id::ButtonShiftDown, "button_shift_down", UI_TR("Shift Down", "降挡"), "NFSMW_WHEEL_BUTTON_SHIFT_DOWN"),
             { .id = Id::WheelSettingsVersion, .category = Category::Wheel, .type = Type::Int, .apply = Apply::Live, .hidden = true,
-              .table = "wheel", .key = "settings_version", .label = "Wheel Settings Version",
-              .description = "Which steering these Wheel settings were made with: 0 before the game's own deadzone was stepped over, 1 since.",
+              .table = "wheel", .key = "settings_version", .label = UI_TR("Wheel Settings Version", "方向盘设置版本"),
+              .description = UI_TR("Which steering these Wheel settings were made with: 0 before the game's own deadzone was stepped over, 1 since.", "这些方向盘设置对应的转向版本：0 为跳过游戏自身死区之前，1 为之后。"),
               .env = "NFSMW_WHEEL_SETTINGS_VERSION", .defaultValue = 0, .min = 0, .max = 1, .step = 1 },
             // Controls (Settings > Controls; hid/key_map.h reads them). The
             // defaults are v0.1.4's keys: the arrows steer as well as A
             // and D, and are the D-pad; O/L/K/; are the right stick.
-            KeyOption(Id::KeyRightTrigger, "right_trigger", "Right Trigger", "Gas in the game's default layout.", "w"),
-            KeyOption2(Id::KeyRightTrigger2, "right_trigger_2", "Right Trigger", "none"),
-            KeyOption(Id::KeyLeftTrigger, "left_trigger", "Left Trigger", "Brake and reverse in the game's default layout.", "s"),
-            KeyOption2(Id::KeyLeftTrigger2, "left_trigger_2", "Left Trigger", "none"),
-            KeyOption(Id::KeyLeftStickLeft, "left_stick_left", "Left Stick Left", "Steer left.", "a"),
-            KeyOption2(Id::KeyLeftStickLeft2, "left_stick_left_2", "Left Stick Left", "left"),
-            KeyOption(Id::KeyLeftStickRight, "left_stick_right", "Left Stick Right", "Steer right.", "d"),
-            KeyOption2(Id::KeyLeftStickRight2, "left_stick_right_2", "Left Stick Right", "right"),
-            KeyOption(Id::KeyLeftStickUp, "left_stick_up", "Left Stick Up", "The left stick pushed up (menus).", "up"),
-            KeyOption2(Id::KeyLeftStickUp2, "left_stick_up_2", "Left Stick Up", "none"),
-            KeyOption(Id::KeyLeftStickDown, "left_stick_down", "Left Stick Down", "The left stick pulled down.", "down"),
-            KeyOption2(Id::KeyLeftStickDown2, "left_stick_down_2", "Left Stick Down", "none"),
-            KeyOption(Id::KeyA, "a", "A", "The A button.", "space"),
+            KeyOption(Id::KeyRightTrigger, "right_trigger", UI_TR("Right Trigger", "右扳机"), UI_TR("Gas in the game's default layout.", "游戏默认布局中的油门。"), "w"),
+            KeyOption2(Id::KeyRightTrigger2, "right_trigger_2", UI_TR("Right Trigger", "右扳机"), "none"),
+            KeyOption(Id::KeyLeftTrigger, "left_trigger", UI_TR("Left Trigger", "左扳机"), UI_TR("Brake and reverse in the game's default layout.", "游戏默认布局中的刹车与倒车。"), "s"),
+            KeyOption2(Id::KeyLeftTrigger2, "left_trigger_2", UI_TR("Left Trigger", "左扳机"), "none"),
+            KeyOption(Id::KeyLeftStickLeft, "left_stick_left", UI_TR("Left Stick Left", "左摇杆左"), UI_TR("Steer left.", "向左转向。"), "a"),
+            KeyOption2(Id::KeyLeftStickLeft2, "left_stick_left_2", UI_TR("Left Stick Left", "左摇杆左"), "left"),
+            KeyOption(Id::KeyLeftStickRight, "left_stick_right", UI_TR("Left Stick Right", "左摇杆右"), UI_TR("Steer right.", "向右转向。"), "d"),
+            KeyOption2(Id::KeyLeftStickRight2, "left_stick_right_2", UI_TR("Left Stick Right", "左摇杆右"), "right"),
+            KeyOption(Id::KeyLeftStickUp, "left_stick_up", UI_TR("Left Stick Up", "左摇杆上"), UI_TR("The left stick pushed up (menus).", "左摇杆向上推（菜单）。"), "up"),
+            KeyOption2(Id::KeyLeftStickUp2, "left_stick_up_2", UI_TR("Left Stick Up", "左摇杆上"), "none"),
+            KeyOption(Id::KeyLeftStickDown, "left_stick_down", UI_TR("Left Stick Down", "左摇杆下"), UI_TR("The left stick pulled down.", "左摇杆向下拉。"), "down"),
+            KeyOption2(Id::KeyLeftStickDown2, "left_stick_down_2", UI_TR("Left Stick Down", "左摇杆下"), "none"),
+            KeyOption(Id::KeyA, "a", "A", UI_TR("The A button.", "A 键。"), "space"),
             KeyOption2(Id::KeyA2, "a_2", "A", "none"),
-            KeyOption(Id::KeyB, "b", "B", "The B button.", "backspace"),
+            KeyOption(Id::KeyB, "b", "B", UI_TR("The B button.", "B 键。"), "backspace"),
             KeyOption2(Id::KeyB2, "b_2", "B", "none"),
-            KeyOption(Id::KeyX, "x", "X", "The X button.", "left_shift"),
+            KeyOption(Id::KeyX, "x", "X", UI_TR("The X button.", "X 键。"), "left_shift"),
             KeyOption2(Id::KeyX2, "x_2", "X", "none"),
-            KeyOption(Id::KeyY, "y", "Y", "The Y button.", "left_ctrl"),
+            KeyOption(Id::KeyY, "y", "Y", UI_TR("The Y button.", "Y 键。"), "left_ctrl"),
             KeyOption2(Id::KeyY2, "y_2", "Y", "none"),
-            KeyOption(Id::KeyLB, "lb", "LB", "The left shoulder button.", "q"),
+            KeyOption(Id::KeyLB, "lb", "LB", UI_TR("The left shoulder button.", "左肩键。"), "q"),
             KeyOption2(Id::KeyLB2, "lb_2", "LB", "none"),
-            KeyOption(Id::KeyRB, "rb", "RB", "The right shoulder button.", "e"),
+            KeyOption(Id::KeyRB, "rb", "RB", UI_TR("The right shoulder button.", "右肩键。"), "e"),
             KeyOption2(Id::KeyRB2, "rb_2", "RB", "none"),
-            KeyOption(Id::KeyDpadUp, "dpad_up", "D-pad Up", "The D-pad, up.", "up"),
-            KeyOption2(Id::KeyDpadUp2, "dpad_up_2", "D-pad Up", "none"),
-            KeyOption(Id::KeyDpadDown, "dpad_down", "D-pad Down", "The D-pad, down.", "down"),
-            KeyOption2(Id::KeyDpadDown2, "dpad_down_2", "D-pad Down", "none"),
-            KeyOption(Id::KeyDpadLeft, "dpad_left", "D-pad Left", "The D-pad, left.", "left"),
-            KeyOption2(Id::KeyDpadLeft2, "dpad_left_2", "D-pad Left", "none"),
-            KeyOption(Id::KeyDpadRight, "dpad_right", "D-pad Right", "The D-pad, right.", "right"),
-            KeyOption2(Id::KeyDpadRight2, "dpad_right_2", "D-pad Right", "none"),
-            KeyOption(Id::KeyStart, "start", "Start", "Start: pause.", "return"),
+            KeyOption(Id::KeyDpadUp, "dpad_up", UI_TR("D-pad Up", "十字键上"), UI_TR("The D-pad, up.", "十字方向键，上。"), "up"),
+            KeyOption2(Id::KeyDpadUp2, "dpad_up_2", UI_TR("D-pad Up", "十字键上"), "none"),
+            KeyOption(Id::KeyDpadDown, "dpad_down", UI_TR("D-pad Down", "十字键下"), UI_TR("The D-pad, down.", "十字方向键，下。"), "down"),
+            KeyOption2(Id::KeyDpadDown2, "dpad_down_2", UI_TR("D-pad Down", "十字键下"), "none"),
+            KeyOption(Id::KeyDpadLeft, "dpad_left", UI_TR("D-pad Left", "十字键左"), UI_TR("The D-pad, left.", "十字方向键，左。"), "left"),
+            KeyOption2(Id::KeyDpadLeft2, "dpad_left_2", UI_TR("D-pad Left", "十字键左"), "none"),
+            KeyOption(Id::KeyDpadRight, "dpad_right", UI_TR("D-pad Right", "十字键右"), UI_TR("The D-pad, right.", "十字方向键，右。"), "right"),
+            KeyOption2(Id::KeyDpadRight2, "dpad_right_2", UI_TR("D-pad Right", "十字键右"), "none"),
+            KeyOption(Id::KeyStart, "start", "Start", UI_TR("Start: pause.", "Start：暂停。"), "return"),
             KeyOption2(Id::KeyStart2, "start_2", "Start", "none"),
-            KeyOption(Id::KeyBack, "back", "Back", "Back.", "escape"),
+            KeyOption(Id::KeyBack, "back", "Back", UI_TR("Back.", "Back 键。"), "escape"),
             KeyOption2(Id::KeyBack2, "back_2", "Back", "none"),
-            KeyOption(Id::KeyRightStickUp, "right_stick_up", "Right Stick Up", "The right stick pushed up.", "o"),
-            KeyOption2(Id::KeyRightStickUp2, "right_stick_up_2", "Right Stick Up", "none"),
-            KeyOption(Id::KeyRightStickDown, "right_stick_down", "Right Stick Down", "The right stick pulled down.", "l"),
-            KeyOption2(Id::KeyRightStickDown2, "right_stick_down_2", "Right Stick Down", "none"),
-            KeyOption(Id::KeyRightStickLeft, "right_stick_left", "Right Stick Left", "The right stick pushed left.", "k"),
-            KeyOption2(Id::KeyRightStickLeft2, "right_stick_left_2", "Right Stick Left", "none"),
-            KeyOption(Id::KeyRightStickRight, "right_stick_right", "Right Stick Right", "The right stick pushed right.", "semicolon"),
-            KeyOption2(Id::KeyRightStickRight2, "right_stick_right_2", "Right Stick Right", "none"),
-            KeyOption(Id::KeyLeftStickClick, "left_stick_click", "Left Stick Click", "Pressing the left stick in.", "z"),
-            KeyOption2(Id::KeyLeftStickClick2, "left_stick_click_2", "Left Stick Click", "none"),
-            KeyOption(Id::KeyRightStickClick, "right_stick_click", "Right Stick Click", "Pressing the right stick in.", "c"),
-            KeyOption2(Id::KeyRightStickClick2, "right_stick_click_2", "Right Stick Click", "none"),
+            KeyOption(Id::KeyRightStickUp, "right_stick_up", UI_TR("Right Stick Up", "右摇杆上"), UI_TR("The right stick pushed up.", "右摇杆向上推。"), "o"),
+            KeyOption2(Id::KeyRightStickUp2, "right_stick_up_2", UI_TR("Right Stick Up", "右摇杆上"), "none"),
+            KeyOption(Id::KeyRightStickDown, "right_stick_down", UI_TR("Right Stick Down", "右摇杆下"), UI_TR("The right stick pulled down.", "右摇杆向下拉。"), "l"),
+            KeyOption2(Id::KeyRightStickDown2, "right_stick_down_2", UI_TR("Right Stick Down", "右摇杆下"), "none"),
+            KeyOption(Id::KeyRightStickLeft, "right_stick_left", UI_TR("Right Stick Left", "右摇杆左"), UI_TR("The right stick pushed left.", "右摇杆向左推。"), "k"),
+            KeyOption2(Id::KeyRightStickLeft2, "right_stick_left_2", UI_TR("Right Stick Left", "右摇杆左"), "none"),
+            KeyOption(Id::KeyRightStickRight, "right_stick_right", UI_TR("Right Stick Right", "右摇杆右"), UI_TR("The right stick pushed right.", "右摇杆向右推。"), "semicolon"),
+            KeyOption2(Id::KeyRightStickRight2, "right_stick_right_2", UI_TR("Right Stick Right", "右摇杆右"), "none"),
+            KeyOption(Id::KeyLeftStickClick, "left_stick_click", UI_TR("Left Stick Click", "按下左摇杆"), UI_TR("Pressing the left stick in.", "按下左摇杆。"), "z"),
+            KeyOption2(Id::KeyLeftStickClick2, "left_stick_click_2", UI_TR("Left Stick Click", "按下左摇杆"), "none"),
+            KeyOption(Id::KeyRightStickClick, "right_stick_click", UI_TR("Right Stick Click", "按下右摇杆"), UI_TR("Pressing the right stick in.", "按下右摇杆。"), "c"),
+            KeyOption2(Id::KeyRightStickClick2, "right_stick_click_2", UI_TR("Right Stick Click", "按下右摇杆"), "none"),
 #ifdef SB_GAME_CARBON
             // Controls > Controller (game/carbon/controller_layout.h; the page's rows): Carbon's own names, as its
             // Options > Controls shows them (Brake/Reverse, Handbrake, Change View, SMS: Most Wanted's page says
             // Brake / Reverse, E-Brake, Change Camera, SMS System); the keys stay the same.
-            PadOption(Id::PadGas, "accelerate", "Accelerate", "The gas. On a trigger or a stick it goes by how far; on a button, all or nothing.", "NFSMW_PAD_ACCELERATE"),
-            PadOption(Id::PadBrake, "brake", "Brake/Reverse", "Brake, and reverse from a stop. On a trigger or a stick it goes by how far; on a button, all or nothing.", "NFSMW_PAD_BRAKE"),
-            PadOption(Id::PadEbrake, "ebrake", "Handbrake", "The handbrake.", "NFSMW_PAD_EBRAKE"),
-            PadOption(Id::PadNitrous, "nitrous", "Nitrous", "Nitrous boost, while held.", "NFSMW_PAD_NITROUS"),
-            PadOption(Id::PadSpeedbreaker, "speedbreaker", "Speedbreaker", "Slows time for a moment.", "NFSMW_PAD_SPEEDBREAKER"),
-            PadOption(Id::PadShiftUp, "shift_up", "Shift Up", "A gear up (manual transmission).", "NFSMW_PAD_SHIFT_UP"),
-            PadOption(Id::PadShiftDown, "shift_down", "Shift Down", "A gear down (manual transmission).", "NFSMW_PAD_SHIFT_DOWN"),
-            PadOption(Id::PadCamera, "camera", "Change View", "The next camera view.", "NFSMW_PAD_CAMERA"),
-            PadOption(Id::PadLookBack, "look_back", "Look Back", "Looks behind the car while held.", "NFSMW_PAD_LOOK_BACK"),
-            PadOption(Id::PadCrew, "crew", "Activate Crew Member", "Calls on your crew member in a race, when one rides with you.", "NFSMW_PAD_CREW"),
-            PadOption(Id::PadReset, "reset_car", "Reset Car", "Puts the car back on the road.", "NFSMW_PAD_RESET_CAR"),
-            PadOption(Id::PadEngage, "engage", "Enter Shop / Engage Event", "Enters the shop or starts the event at hand; in a race, the standings.", "NFSMW_PAD_ENGAGE"),
-            PadOption(Id::PadPadLeft, "world_map", "World Map", "The world map.", "NFSMW_PAD_WORLD_MAP"),
-            PadOption(Id::PadPadRight, "sms", "SMS", "Your text messages.", "NFSMW_PAD_SMS"),
-            PadOption(Id::PadPadDown, "pad_down", "Unused (D-pad Down)", "The game's controls screen calls it Unused. Moving it frees D-pad Down for another action.", "NFSMW_PAD_PAD_DOWN"),
+            PadOption(Id::PadGas, "accelerate", UI_TR("Accelerate", "加速"), UI_TR("The gas. On a trigger or a stick it goes by how far; on a button, all or nothing.", "油门。扳机或摇杆按行程渐进，按键则为全有或全无。"), "NFSMW_PAD_ACCELERATE"),
+            PadOption(Id::PadBrake, "brake", UI_TR("Brake/Reverse", "刹车/倒车"), UI_TR("Brake, and reverse from a stop. On a trigger or a stick it goes by how far; on a button, all or nothing.", "刹车，静止时倒车。扳机或摇杆按行程渐进，按键则为全有或全无。"), "NFSMW_PAD_BRAKE"),
+            PadOption(Id::PadEbrake, "ebrake", UI_TR("Handbrake", "手刹"), UI_TR("The handbrake.", "手刹。"), "NFSMW_PAD_EBRAKE"),
+            PadOption(Id::PadNitrous, "nitrous", UI_TR("Nitrous", "氮气加速"), UI_TR("Nitrous boost, while held.", "按住时持续氮气加速。"), "NFSMW_PAD_NITROUS"),
+            PadOption(Id::PadSpeedbreaker, "speedbreaker", UI_TR("Speedbreaker", "子弹时间"), UI_TR("Slows time for a moment.", "短时间放慢时间。"), "NFSMW_PAD_SPEEDBREAKER"),
+            PadOption(Id::PadShiftUp, "shift_up", UI_TR("Shift Up", "升挡"), UI_TR("A gear up (manual transmission).", "升一个挡位（手动变速）。"), "NFSMW_PAD_SHIFT_UP"),
+            PadOption(Id::PadShiftDown, "shift_down", UI_TR("Shift Down", "降挡"), UI_TR("A gear down (manual transmission).", "降一个挡位（手动变速）。"), "NFSMW_PAD_SHIFT_DOWN"),
+            PadOption(Id::PadCamera, "camera", UI_TR("Change View", "切换视角"), UI_TR("The next camera view.", "切换到下一个视角。"), "NFSMW_PAD_CAMERA"),
+            PadOption(Id::PadLookBack, "look_back", UI_TR("Look Back", "回头看"), UI_TR("Looks behind the car while held.", "按住时查看车后方。"), "NFSMW_PAD_LOOK_BACK"),
+            PadOption(Id::PadCrew, "crew", UI_TR("Activate Crew Member", "召唤队友"), UI_TR("Calls on your crew member in a race, when one rides with you.", "比赛中有队友同行时，召唤队友协助。"), "NFSMW_PAD_CREW"),
+            PadOption(Id::PadReset, "reset_car", UI_TR("Reset Car", "重置车辆"), UI_TR("Puts the car back on the road.", "把车辆放回路面。"), "NFSMW_PAD_RESET_CAR"),
+            PadOption(Id::PadEngage, "engage", UI_TR("Enter Shop / Engage Event", "进入商店 / 开始活动"), UI_TR("Enters the shop or starts the event at hand; in a race, the standings.", "进入商店或开始当前活动；比赛中显示排名。"), "NFSMW_PAD_ENGAGE"),
+            PadOption(Id::PadPadLeft, "world_map", UI_TR("World Map", "世界地图"), UI_TR("The world map.", "世界地图。"), "NFSMW_PAD_WORLD_MAP"),
+            PadOption(Id::PadPadRight, "sms", UI_TR("SMS", "短信"), UI_TR("Your text messages.", "查看短信。"), "NFSMW_PAD_SMS"),
+            PadOption(Id::PadPadDown, "pad_down", UI_TR("Unused (D-pad Down)", "未使用（十字键下）"), UI_TR("The game's controls screen calls it Unused. Moving it frees D-pad Down for another action.", "游戏操作界面将其标为「未使用」。移走后可把十字键下留给其他操作。"), "NFSMW_PAD_PAD_DOWN"),
 #endif
             // Advanced
             { .id = Id::AsyncShaders, .category = Category::Advanced, .type = Type::Bool, .apply = Apply::Live,
-              .table = "advanced", .key = "async_shaders", .label = "Asynchronous Shaders",
-              .description = "Skip an object for a frame or two while its shader compiles, instead of stuttering.",
+              .table = "advanced", .key = "async_shaders", .label = UI_TR("Asynchronous Shaders", "异步着色器"),
+              .description = UI_TR("Skip an object for a frame or two while its shader compiles, instead of stuttering.", "着色器编译时跳过该物体一两帧，避免卡顿。"),
               .env = "NFSMW_ASYNC_PIPELINES", .defaultValue = 1 },
             { .id = Id::PerformanceOverlay, .category = Category::Advanced, .type = Type::Bool, .apply = Apply::Live,
-              .table = "advanced", .key = "performance_overlay", .label = "Performance Overlay",
-              .description = "Show the frame rate and frame time in a corner of the screen.",
+              .table = "advanced", .key = "performance_overlay", .label = UI_TR("Performance Overlay", "性能信息浮层"),
+              .description = UI_TR("Show the frame rate and frame time in a corner of the screen.", "在屏幕角落显示帧率与帧耗时。"),
               .env = "NFSMW_PERF_OVERLAY", .defaultValue = 0 },
             // Game
             { .id = Id::GameLanguage, .category = Category::Game, .type = Type::Enum, .apply = Apply::Restart, .hidden = kLanguageHidden,
-              .table = "game", .key = "language", .label = "Language",
-              .description = "The language of the game's menus and race text: English (the USA disc's), or French, German, Italian, Spanish, Dutch, Swedish, Danish, Polish or Finnish, from the same disc's files. The movies and the speech stay in English, as the disc has them. The European (PAL) Spanish disc has Spanish movies and speech, and starts in Spanish; another language there keeps them in Spanish.",
+              .table = "game", .key = "language", .label = UI_TR("Language", "游戏语言"),
+              .description = UI_TR("The language of the game's menus and race text: English (the USA disc's), or French, German, Italian, Spanish, Dutch, Swedish, Danish, Polish or Finnish, from the same disc's files. The movies and the speech stay in English, as the disc has them. The European (PAL) Spanish disc has Spanish movies and speech, and starts in Spanish; another language there keeps them in Spanish.", "游戏菜单与比赛文字的语言：英语（美版光盘），或同一光盘文件内的法语、德语、意大利语、西班牙语、荷兰语、瑞典语、丹麦语、波兰语、芬兰语。影片与语音仍为光盘自带的英语。欧版（PAL）西班牙语光盘的影片与语音为西班牙语且默认西语；切换其他语言时它们仍保持西班牙语。"),
               .env = "NFSMW_LANGUAGE", .defaultValue = double(game::language::kEnglish), .entries = kLanguageEntries },
         };
         static_assert(std::size(kOptions) == kCount, "one row per settings::Id");
@@ -1400,14 +1405,14 @@ namespace settings
     {
         switch (category)
         {
-        case Category::Display: return "Display";
-        case Category::Graphics: return "Graphics";
-        case Category::Audio: return "Audio";
-        case Category::Input: return "Input";
-        case Category::Controls: return "Controls";
-        case Category::Wheel: return "Wheel";
-        case Category::Game: return "Game";
-        case Category::Advanced: return "Advanced";
+        case Category::Display: return UI_TR("Display", "显示");
+        case Category::Graphics: return UI_TR("Graphics", "画质");
+        case Category::Audio: return UI_TR("Audio", "音频");
+        case Category::Input: return UI_TR("Input", "输入");
+        case Category::Controls: return UI_TR("Controls", "操作");
+        case Category::Wheel: return UI_TR("Wheel", "方向盘");
+        case Category::Game: return UI_TR("Game", "游戏");
+        case Category::Advanced: return UI_TR("Advanced", "高级");
         default: return "";
         }
     }
@@ -1585,7 +1590,7 @@ namespace settings
         switch (o.type)
         {
         case Type::Bool:
-            return value != 0.0 ? "On" : "Off";
+            return value != 0.0 ? UI_TR("On", "开") : UI_TR("Off", "关");
         case Type::Enum:
             if (const EnumEntry* e = FindEntry(o, value))
                 return e->label;

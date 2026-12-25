@@ -13,6 +13,7 @@
 #include <game/game_info.h>
 #include "ui.h"
 #include "controls_legend.h"
+#include "i18n.h"
 #include "quit_game.h"
 
 #include <game/language.h>  // the Language row's note: what the installed files give
@@ -65,8 +66,8 @@ namespace ui
         SDL_Scancode s_takenKey = SDL_SCANCODE_UNKNOWN;  // the key a wait took or refused, until its release
         Id s_slotRow = Id::Count;    // the row whose chosen cell s_slot is
         int s_slot = 0;              // 0: the row's first key, 1: its second
-        constexpr const char* kPressAKey = "Press a key";
-        constexpr const char* kNoKey = "none";
+        constexpr const char* kPressAKey = UI_TR("Press a key", "按任意键");
+        constexpr const char* kNoKey = UI_TR("none", "无");
         // The Wheel page's Calibrate row (CalibrateRow; hid/wheel.h runs it).
         bool s_describedCal = false;  // the help line describes that row
         // The Controls page's Controller rows (PadRow; NFS: Carbon's: Most
@@ -231,7 +232,7 @@ namespace ui
         std::string RefusedName(SDL_Scancode sc)
         {
             std::string name = KeyLabel(double(sc));
-            return name == "?" || name == kNoKey ? "That key" : name;
+            return name == "?" || name == kNoKey ? UI_TR("That key", "该按键") : name;
         }
 
         // The other controls that have any of this row's keys ("D-pad
@@ -437,13 +438,13 @@ namespace ui
                     x += size.x + pad.x * 2 + 6.0f * s;
                 };
                 if (settings::EnvOverride(o.id))
-                    marker("ENV", ImGui::GetColorU32(ImGuiCol_TextDisabled));
+                    marker(UI_TR("ENV", "环境"), ImGui::GetColorU32(ImGuiCol_TextDisabled));
                 if (settings::RestartPending(o.id))
-                    marker("RESTART", ImGui::GetColorU32(ImGuiCol_PlotLines));
+                    marker(UI_TR("RESTART", "重启"), ImGui::GetColorU32(ImGuiCol_PlotLines));
                 // The row is the saved choice; the system (the green button)
                 // changed the window this session: say what it is now.
                 if (o.id == Id::Fullscreen && !locked && video::FullscreenWindowDiffers())
-                    marker(video::WindowFullscreen() ? "NOW FULLSCREEN" : "NOW WINDOWED", ImGui::GetColorU32(ImGuiCol_TextDisabled));
+                    marker(video::WindowFullscreen() ? UI_TR("NOW FULLSCREEN", "当前全屏") : UI_TR("NOW WINDOWED", "当前窗口"), ImGui::GetColorU32(ImGuiCol_TextDisabled));
             }
 
             int delta = 0;
@@ -617,7 +618,7 @@ namespace ui
             ImGui::SetCursorPosX(ImGui::GetCursorPosX() + LabelInset());
             ImGui::SetCursorPosY(ImGui::GetCursorPosY() + (RowHeight() - ImGui::GetTextLineHeight()) * 0.5f);
             PushAccentText();
-            ImGui::TextUnformatted("Controller");
+            ImGui::TextUnformatted(UI_TR("Controller", "手柄"));
             PopAccentText();
             ImGui::TableNextColumn();
         }
@@ -701,7 +702,7 @@ namespace ui
             ImGui::Dummy(ImVec2(valueWidth + arrow * 2, arrow));
             const bool waitingNow = s_padWaiting == action;
             const pad::Input input = pad::StoredLayout()[size_t(action)];
-            const std::string text = waitingNow ? "Press a button" : pad::Info(input).label;
+            const std::string text = waitingNow ? UI_TR("Press a button", "请按手柄按键") : pad::Info(input).label;
             const ImVec2 size = ImGui::CalcTextSize(text.c_str());
             ImU32 color;
             if (waitingNow)
@@ -722,10 +723,10 @@ namespace ui
         {
             switch (report::GetBugReportState())
             {
-            case report::BugReportState::Saving: return "Saving...";
-            case report::BugReportState::Saved: return "Saved";
-            case report::BugReportState::Failed: return "Failed";
-            default: return "Save";
+            case report::BugReportState::Saving: return UI_TR("Saving...", "保存中…");
+            case report::BugReportState::Saved: return UI_TR("Saved", "已保存");
+            case report::BugReportState::Failed: return UI_TR("Failed", "失败");
+            default: return UI_TR("Save", "保存");
             }
         }
 
@@ -781,14 +782,15 @@ namespace ui
             const hid::wheel::Assignment axes = hid::wheel::Axes();
             const hid::wheel::Reading now = hid::wheel::Last();
             std::string text = axes.steer < 0
-                ? "Steering: none"
-                : std::format("Steering axis {}{}: {:+.0f}%", axes.steer,
-                      settings::GetBool(Id::InvertSteering) ? " inverted" : "", double(now.steer) * 100.0);
+                ? UI_TR("Steering: none", "转向：无")
+                : std::format(UI_TR("Steering axis {}{}: {:+.0f}%", "转向轴 {}{}：{:+.0f}%"), axes.steer,
+                      settings::GetBool(Id::InvertSteering) ? UI_TR(" inverted", "（反转）") : "", double(now.steer) * 100.0);
             struct Row { const char* name; int axis; float value; };
-            for (const Row& row : { Row{ "Throttle", axes.throttle, now.throttle }, Row{ "Brake", axes.brake, now.brake },
-                                    Row{ "Clutch", axes.clutch, now.clutch } })
-                text += row.axis < 0 ? std::format("   {}: none", row.name)
-                                     : std::format("   {} {}: {:.0f}%", row.name, row.axis, double(row.value) * 100.0);
+            for (const Row& row : { Row{ UI_TR("Throttle", "油门"), axes.throttle, now.throttle },
+                                    Row{ UI_TR("Brake", "刹车"), axes.brake, now.brake },
+                                    Row{ UI_TR("Clutch", "离合"), axes.clutch, now.clutch } })
+                text += row.axis < 0 ? std::format(UI_TR("   {}: none", "   {}：无"), row.name)
+                                     : std::format(UI_TR("   {} {}: {:.0f}%", "   {} 轴 {}：{:.0f}%"), row.name, row.axis, double(row.value) * 100.0);
             return text;
         }
 
@@ -799,8 +801,8 @@ namespace ui
             // names are too long for it, and the help line has them.
             const std::string value = calibrating
                 ? std::format("{}/{}", size_t(hid::wheel::CalibratingStep()) + 1, hid::wheel::kStepCount)
-                : std::string("Start");
-            const bool activated = ActionRow("wheel-calibrate", "Calibrate", value.c_str(), valueWidth, s_describedCal);
+                : std::string(UI_TR("Start", "开始"));
+            const bool activated = ActionRow("wheel-calibrate", UI_TR("Calibrate", "校准方向盘"), value.c_str(), valueWidth, s_describedCal);
             if (!calibrating)
             {
                 if (activated)
@@ -824,14 +826,14 @@ namespace ui
         // A (or a click) saves the report.
         void BugReportRow(float valueWidth)
         {
-            if (ActionRow("bug-report", "Save Bug Report", BugReportValue(), valueWidth, s_describedBugReport))
+            if (ActionRow("bug-report", UI_TR("Save Bug Report", "保存错误报告"), BugReportValue(), valueWidth, s_describedBugReport))
                 report::SaveBugReport();
         }
 
         // A (or a click) asks GitHub, and the dialog shows the answer.
         void UpdateRow(float valueWidth)
         {
-            if (ActionRow("check-updates", "Check for Updates", UpdateRowValue(), valueWidth, s_describedUpdate))
+            if (ActionRow("check-updates", UI_TR("Check for Updates", "检查更新"), UpdateRowValue(), valueWidth, s_describedUpdate))
                 OpenUpdateDialog();
         }
 
@@ -865,13 +867,14 @@ namespace ui
                 return false;
             }
             s_quit.Shown();
-            ImGui::TextUnformatted("Quit " SB_APP_NAME "? Progress since your last save will be lost.");
+            ImGui::TextUnformatted(UI_TR("Quit " SB_APP_NAME "? Progress since your last save will be lost.",
+                                         "退出 " SB_APP_NAME "？自上次保存以来的游戏进度将会丢失。"));
             ImGui::Spacing();
-            const bool quitPressed = ImGui::Button("Quit");
+            const bool quitPressed = ImGui::Button(UI_TR("Quit", "退出"));
             ImGui::SameLine();
             if (s_quit.TakeFocus())
                 ImGui::SetKeyboardFocusHere();  // Cancel (quit::Prompt::kDefaultFocus)
-            const bool cancelPressed = ImGui::Button("Cancel");
+            const bool cancelPressed = ImGui::Button(UI_TR("Cancel", "取消"));
             ImGui::SetItemDefaultFocus();
             quit::Outcome outcome = quit::Outcome::None;
             const char* how = "";
@@ -904,7 +907,7 @@ namespace ui
                 if (!SDL_PushEvent(&e))
                 {
                     fprintf(stderr, "[ui] Quit Game: couldn't queue the quit: %s\n", SDL_GetError());
-                    Toast("Couldn't quit. Close the game's window instead.");
+                    Toast(UI_TR("Couldn't quit. Close the game's window instead.", "无法退出，请直接关闭游戏窗口。"));
                     s_quit.QuitFailed();
                 }
             }
@@ -923,11 +926,13 @@ namespace ui
             if (s_describedBugReport)
             {
 #if defined(__APPLE__) && TARGET_OS_IOS
-                ImGui::TextWrapped("Saves the recent logs, crash and hang reports, your settings, a system summary and a screenshot "
-                                   "in one .zip in the Files app (" SB_IOS_APP_NAME " folder). Nothing is uploaded: send the file yourself.");
+                ImGui::TextWrapped(UI_TR("Saves the recent logs, crash and hang reports, your settings, a system summary and a screenshot "
+                                         "in one .zip in the Files app (" SB_IOS_APP_NAME " folder). Nothing is uploaded: send the file yourself.",
+                                         "将最近的日志、崩溃与卡死报告、设置、系统摘要及截图打包为一个 .zip 保存在“文件”App（" SB_IOS_APP_NAME " 文件夹）中。不会自动上传，请自行发送该文件。"));
 #else
-                ImGui::TextWrapped("Saves the recent logs, crash and hang reports, your settings, a system summary and a screenshot "
-                                   "in one .zip on the Desktop (or the game's data folder). Nothing is uploaded: send the file yourself.");
+                ImGui::TextWrapped(UI_TR("Saves the recent logs, crash and hang reports, your settings, a system summary and a screenshot "
+                                         "in one .zip on the Desktop (or the game's data folder). Nothing is uploaded: send the file yourself.",
+                                         "将最近的日志、崩溃与卡死报告、设置、系统摘要及截图打包为一个 .zip 保存在桌面（或游戏数据文件夹）。不会自动上传，请自行发送该文件。"));
 #endif
                 std::string message = report::BugReportMessage();
                 const bool saved = report::GetBugReportState() == report::BugReportState::Saved;
@@ -944,7 +949,8 @@ namespace ui
                     if (saved && cut == std::string::npos && (cut = message.rfind(": ")) != std::string::npos)
                         cut++;  // iOS: "Saved to the Files app, SpeedBreaker folder: <name>"
                     if (cut != std::string::npos)
-                        message = saved ? "Saved: " + message.substr(cut + 1) : "Couldn't save the bug report: " + message.substr(cut + 2);
+                        message = saved ? std::string(UI_TR("Saved: ", "已保存：")) + message.substr(cut + 1)
+                                        : std::string(UI_TR("Couldn't save the bug report: ", "无法保存错误报告：")) + message.substr(cut + 2);
                 }
                 if (saved)
                 {
@@ -965,23 +971,29 @@ namespace ui
                     const char* name = hid::wheel::StepName(step);
                     PushAccentText();
                     if (!c.found)
-                        ImGui::TextWrapped("%zu of %zu, %s. %s%s", size_t(step) + 1, hid::wheel::kStepCount, name,
-                            hid::wheel::StepAsk(step), hid::wheel::StepIsButton(step) ? "." : ", then A to keep it.");
+                        ImGui::TextWrapped(UI_TR("%zu of %zu, %s. %s%s", "第 %zu/%zu 步：%s。%s%s"), size_t(step) + 1, hid::wheel::kStepCount, name,
+                            hid::wheel::StepAsk(step), hid::wheel::StepIsButton(step) ? UI_TR(".", "。") : UI_TR(", then A to keep it.", "，然后按 A 确认。"));
                     else if (hid::wheel::StepIsButton(step))
-                        ImGui::TextWrapped("%s: button %d. A, or the same button again, keeps it; another button replaces it.",
+                        ImGui::TextWrapped(UI_TR("%s: button %d. A, or the same button again, keeps it; another button replaces it.",
+                                                 "%s：按键 %d。按 A 或再次按同一按键即可确认；按其他按键则替换。"),
                             name, c.button);
                     else
-                        ImGui::TextWrapped("%s: axis %d, %+d to %+d, %.0f%% of its travel. A keeps it.", name, c.axis, int(c.rest),
+                        ImGui::TextWrapped(UI_TR("%s: axis %d, %+d to %+d, %.0f%% of its travel. A keeps it.",
+                                                 "%s：轴 %d，%+d 至 %+d，行程 %.0f%%。按 A 确认。"), name, c.axis, int(c.rest),
                             int(c.full), double(c.moved) * 100.0);
                     PopAccentText();
                     ImGui::TextDisabled(hid::wheel::StepIsButton(step)
-                        ? "D-pad right skips, left goes back, down stops (keeping what's set). Esc stops too."
-                        : "D-pad right skips, left goes back; B, Esc or D-pad down stops (keeping what's set).");
+                        ? UI_TR("D-pad right skips, left goes back, down stops (keeping what's set). Esc stops too.",
+                                "十字键右跳过、左返回、下停止（保留已设置项）。Esc 也可停止。")
+                        : UI_TR("D-pad right skips, left goes back; B, Esc or D-pad down stops (keeping what's set).",
+                                "十字键右跳过、左返回；B、Esc 或十字键下停止（保留已设置项）。"));
                 }
                 else
-                    ImGui::TextWrapped("Teaches the game your wheel: both ends of its turn, each pedal, and a button for "
-                                       "every control, one at a time. A keeps what each step saw; the D-pad skips a step "
-                                       "or goes back. Only a wheel that comes out wrong needs this.");
+                    ImGui::TextWrapped(UI_TR("Teaches the game your wheel: both ends of its turn, each pedal, and a button for "
+                                             "every control, one at a time. A keeps what each step saw; the D-pad skips a step "
+                                             "or goes back. Only a wheel that comes out wrong needs this.",
+                                             "逐步教会游戏识别你的方向盘：左右转到底、各踏板以及每个功能对应的按键。每步按 A 确认检测到的结果；"
+                                             "十字键可跳过或返回。只有方向盘识别不正确时才需要校准。"));
                 ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
                 ImGui::TextWrapped("%s", WheelReadings().c_str());
                 ImGui::PopStyleColor();
@@ -991,11 +1003,14 @@ namespace ui
             if (s_describedPadReset)
             {
                 // Carbon's Options > Controls calls its layouts Configuration 1-7 (Most Wanted's: Control Type).
-                ImGui::TextWrapped("Puts every controller action back on the game's own buttons (Configuration 1 in the game's "
-                                   "Options > Controls).");
+                ImGui::TextWrapped(UI_TR("Puts every controller action back on the game's own buttons (Configuration 1 in the game's "
+                                         "Options > Controls).",
+                                         "将所有手柄操作恢复为游戏默认按键（游戏内“选项 > 控制”中的“配置 1”）。"));
                 ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
-                ImGui::TextWrapped("%s", pad::IsDefault(pad::StoredLayout()) ? "The game's own controls are in use."
-                                                                             : "This layout is in use, whichever Configuration the game's options have.");
+                ImGui::TextWrapped("%s", pad::IsDefault(pad::StoredLayout())
+                    ? UI_TR("The game's own controls are in use.", "当前使用游戏默认按键。")
+                    : UI_TR("This layout is in use, whichever Configuration the game's options have.",
+                            "当前使用此自定义布局，与游戏选项中的配置编号无关。"));
                 ImGui::PopStyleColor();
                 return;
             }
@@ -1014,15 +1029,18 @@ namespace ui
                 if (s_padWaiting == action)
                 {
                     PushAccentText();
-                    ImGui::Text("Press the button for %s on the controller. Start or Esc cancels.", o.label);
+                    ImGui::Text(UI_TR("Press the button for %s on the controller. Start or Esc cancels.",
+                                      "请在手柄上按下“%s”对应的按键。按 Start 或 Esc 取消。"), o.label);
                     PopAccentText();
                     ImGui::TextDisabled(" ");
                     return;
                 }
                 ImGui::TextWrapped("%s", o.description);
                 ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
-                ImGui::TextWrapped("While driving; the menus keep A and B. A: choose its button (the action on it takes this one's). "
-                                   "X: back to %s.", pad::Info(pad::Info(action).defaultInput).label);
+                ImGui::TextWrapped(UI_TR("While driving; the menus keep A and B. A: choose its button (the action on it takes this one's). "
+                                         "X: back to %s.",
+                                         "仅在驾驶时生效，菜单仍使用 A 和 B。按 A 选择按键（原占用该按键的功能将交换到此项旧按键）。"
+                                         "按 X 恢复默认：%s。"), pad::Info(pad::Info(action).defaultInput).label);
                 ImGui::PopStyleColor();
                 return;
             }
@@ -1034,9 +1052,11 @@ namespace ui
                 {
                     PushAccentText();
                     if (s_refused != SDL_SCANCODE_UNKNOWN)
-                        ImGui::Text("%s can't be used here. Press another key; Esc or B cancels.", RefusedName(s_refused).c_str());
+                        ImGui::Text(UI_TR("%s can't be used here. Press another key; Esc or B cancels.",
+                                          "此处不能使用 %s，请按其他按键；Esc 或 B 取消。"), RefusedName(s_refused).c_str());
                     else
-                        ImGui::Text("Press the key for %s. Esc or B cancels.", o.label);
+                        ImGui::Text(UI_TR("Press the key for %s. Esc or B cancels.",
+                                          "请按下“%s”对应的按键。Esc 或 B 取消。"), o.label);
                     PopAccentText();
                     ImGui::TextDisabled(" ");
                     return;
@@ -1047,21 +1067,25 @@ namespace ui
                 // fine (the defaults share the arrows), but say which, in
                 // case it wasn't meant.
                 std::string also = SharedWith(e);
-                ImGui::TextDisabled("Enter sets the key, Backspace clears it, Delete restores the row.%s%s%s",
-                    also.empty() ? "" : "  Also: ", also.c_str(), also.empty() ? "" : ".");
+                ImGui::TextDisabled(UI_TR("Enter sets the key, Backspace clears it, Delete restores the row.%s%s%s",
+                                          "Enter 设定按键，Backspace 清空，Delete 恢复默认。%s%s%s"),
+                    also.empty() ? "" : UI_TR("  Also: ", "  同时用于："), also.c_str(), also.empty() ? "" : UI_TR(".", "。"));
                 return;
             }
             if (o.id == Id::Fullscreen && video::FullscreenLocked())
             {
-                ImGui::TextDisabled("Always on in Game Mode: Steam sets the resolution (Properties > Game Resolution).");
+                ImGui::TextDisabled(UI_TR("Always on in Game Mode: Steam sets the resolution (Properties > Game Resolution).",
+                                          "游戏模式下始终开启：分辨率由 Steam 设置（属性 > 游戏分辨率）。"));
                 return;
             }
             // The window's own fullscreen button (or the system) changed it for
             // this session; the setting still decides how the game starts.
             if (o.id == Id::Fullscreen && video::FullscreenWindowDiffers() && !settings::EnvOverride(o.id))
             {
-                ImGui::TextDisabled("The window is %s for now. The game starts %s, as set here.",
-                    video::WindowFullscreen() ? "fullscreen" : "windowed", settings::GetBool(Id::Fullscreen) ? "fullscreen" : "windowed");
+                ImGui::TextDisabled(UI_TR("The window is %s for now. The game starts %s, as set here.",
+                                          "当前窗口为%s；按此处设置，下次启动游戏时为%s。"),
+                    video::WindowFullscreen() ? UI_TR("fullscreen", "全屏") : UI_TR("windowed", "窗口"),
+                    settings::GetBool(Id::Fullscreen) ? UI_TR("fullscreen", "全屏") : UI_TR("windowed", "窗口"));
                 return;
             }
             // Language: what the installed files give the language chosen
@@ -1075,38 +1099,40 @@ namespace ui
                 ImGui::TextWrapped("%s", game::language::MenuNote(int32_t(value)).c_str());
                 ImGui::PopStyleColor();
                 if (env)
-                    ImGui::TextDisabled("%s sets this for this run: %s. The choice here is saved for later runs.", env,
+                    ImGui::TextDisabled(UI_TR("%s sets this for this run: %s. The choice here is saved for later runs.",
+                                              "%s 将本次运行设为：%s。此处所选将保存供以后使用。"), env,
                         settings::FormatValue(o.id, value).c_str());
                 else if (settings::RestartPending(o.id))
                 {
                     PushAccentText();
-                    ImGui::TextUnformatted("Takes effect the next time the game starts.");
+                    ImGui::TextUnformatted(UI_TR("Takes effect the next time the game starts.", "下次启动游戏时生效。"));
                     PopAccentText();
                 }
                 else
-                    ImGui::TextDisabled("Changes take effect the next time the game starts.");
+                    ImGui::TextDisabled(UI_TR("Changes take effect the next time the game starts.", "更改将在下次启动游戏时生效。"));
                 return;
             }
             // The experiment's finer scale wins over Screen Resolution's.
             if (float scale = video::PresentScaleOverride(); o.id == Id::PresentScale && scale > 0.0f)
-                ImGui::TextDisabled("NFSMW_PRESENT_SCALE sets %.2f for this run.", double(scale));
+                ImGui::TextDisabled(UI_TR("NFSMW_PRESENT_SCALE sets %.2f for this run.", "NFSMW_PRESENT_SCALE 将本次运行设为 %.2f。"), double(scale));
             else if (const char* env = settings::EnvOverride(o.id))
-                ImGui::TextDisabled("%s sets this for this run: %s. The choice here is saved for later runs.", env,
+                ImGui::TextDisabled(UI_TR("%s sets this for this run: %s. The choice here is saved for later runs.",
+                                          "%s 将本次运行设为：%s。此处所选将保存供以后使用。"), env,
                     ValueText(o, settings::GetValue(o.id)).c_str());
             else if (settings::RestartPending(o.id))
             {
                 PushAccentText();
-                ImGui::TextUnformatted("Takes effect the next time the game starts.");
+                ImGui::TextUnformatted(UI_TR("Takes effect the next time the game starts.", "下次启动游戏时生效。"));
                 PopAccentText();
             }
             else if (o.id == Id::SmoothMotion && settings::GetBool(o.id) && video::FrameRate() == 30)
-                ImGui::TextDisabled("Off while the game runs at 30 fps (Frame Rate).");
+                ImGui::TextDisabled(UI_TR("Off while the game runs at 30 fps (Frame Rate).", "游戏以 30 帧运行（帧率）时关闭。"));
             else if (o.id == Id::SmoothMotion && settings::GetBool(o.id) && !video::HfrOffered())
-                ImGui::TextDisabled("This screen shows 60 pictures a second: nothing to add here.");
+                ImGui::TextDisabled(UI_TR("This screen shows 60 pictures a second: nothing to add here.", "此屏幕每秒显示 60 帧，无需补帧。"));
             else if (o.id == Id::Hdr || o.id == Id::HdrFormat || o.id == Id::HdrStrength || o.id == Id::HdrPaperWhite)
-                ImGui::TextDisabled("In use: %s.", video::HdrStatus());
+                ImGui::TextDisabled(UI_TR("In use: %s.", "当前状态：%s。"), video::HdrStatus());
             else if (o.apply == settings::Apply::Restart)
-                ImGui::TextDisabled("Changes take effect the next time the game starts.");
+                ImGui::TextDisabled(UI_TR("Changes take effect the next time the game starts.", "更改将在下次启动游戏时生效。"));
             else if (std::string note = o.id == Id::FrameRate ? video::AutoFrameRateNote() : std::string(); !note.empty())
                 ImGui::TextDisabled("%s", note.c_str());  // what Auto runs at now
             // The wheel the page is about - and, for the two rows that need
@@ -1116,10 +1142,12 @@ namespace ui
             {
                 const std::string name = hid::wheel::Name();
                 if ((o.id == Id::ForceFeedback || o.id == Id::CenteringForce) && !hid::wheel::HasForceFeedback())
-                    ImGui::TextDisabled("%s: this system can't drive its motors, so this does nothing. Steering, the pedals and "
-                                        "the buttons all work.", name.empty() ? "This wheel" : name.c_str());
+                    ImGui::TextDisabled(UI_TR("%s: this system can't drive its motors, so this does nothing. Steering, the pedals and "
+                                              "the buttons all work.",
+                                              "%s：此系统无法驱动其马达，因此该选项无效。转向、踏板和按键均正常工作。"),
+                        name.empty() ? UI_TR("This wheel", "此方向盘") : name.c_str());
                 else if (!name.empty())
-                    ImGui::TextDisabled("%s is connected.", name.c_str());
+                    ImGui::TextDisabled(UI_TR("%s is connected.", "已连接：%s。"), name.c_str());
                 else
                     ImGui::TextDisabled(" ");
             }
@@ -1155,11 +1183,11 @@ namespace ui
 #if defined(__APPLE__) && TARGET_OS_IOS
         // No F1 key to speak of: the controller's chord (its Back and Start
         // are View and Menu on an Xbox pad), or touch.
-        TitleText("Settings", "View + Menu on a controller, or tap with three fingers");
+        TitleText(UI_TR("Settings", "设置"), UI_TR("View + Menu on a controller, or tap with three fingers", "手柄按 View + Menu，或三指轻点"));
 #elif defined(__APPLE__)
-        TitleText("Settings", "F1 or Cmd+, / Back + Start");
+        TitleText(UI_TR("Settings", "设置"), UI_TR("F1 or Cmd+, / Back + Start", "F1 或 Cmd+, / 手柄 Back + Start"));
 #else
-        TitleText("Settings", "F1 / Back + Start");
+        TitleText(UI_TR("Settings", "设置"), UI_TR("F1 / Back + Start", "F1 / 手柄 Back + Start"));
 #endif
 
         // Pages: LB/RB (Q/E) or the tabs; not under a dialog, which keeps them.
@@ -1267,7 +1295,7 @@ namespace ui
                     {
                         valueWidth = 2 * KeyCellWidth() + KeyCellGap();
 #ifdef SB_GAME_CARBON
-                        for (const char* text : { "Press a button", "Default", "Reset" })
+                        for (const char* text : { UI_TR("Press a button", "请按手柄按键"), UI_TR("Default", "默认"), UI_TR("Reset", "重置") })
                             valueWidth = std::max(valueWidth, ImGui::CalcTextSize(text).x);
                         for (const auto& in : pad::kInputTable)
                             valueWidth = std::max(valueWidth, ImGui::CalcTextSize(in.label).x);
@@ -1278,10 +1306,10 @@ namespace ui
                             if (o.category == category && Shown(o))
                                 valueWidth = std::max(valueWidth, ValueWidth(o));
                     if (category == Category::Advanced)
-                        for (const char* text : { "Saving...", "Checking...", UpdateRowValue() })
+                        for (const char* text : { UI_TR("Saving...", "保存中…"), UI_TR("Checking...", "检查中…"), UpdateRowValue() })
                             valueWidth = std::max(valueWidth, ImGui::CalcTextSize(text).x);
                     if (category == Category::Wheel)
-                        for (const char* text : { "Start", "17/17" })
+                        for (const char* text : { UI_TR("Start", "开始"), "17/17" })
                             valueWidth = std::max(valueWidth, ImGui::CalcTextSize(text).x);
                     valueWidth += 2 * kSpaceM * s;
                     float arrow = ImGui::GetFrameHeight();
@@ -1302,7 +1330,8 @@ namespace ui
                             for (size_t i = 0; i < pad::kActions; i++)
                                 PadRow(pad::Action(i), valueWidth, false);
                             const bool padDefault = pad::IsDefault(pad::StoredLayout());
-                            if (ActionRow("pad-reset", "Reset to Default", padDefault ? "Default" : "Reset", valueWidth, s_describedPadReset)
+                            if (ActionRow("pad-reset", UI_TR("Reset to Default", "恢复默认按键"),
+                                          padDefault ? UI_TR("Default", "默认") : UI_TR("Reset", "重置"), valueWidth, s_describedPadReset)
                                 && !padDefault)
                             {
                                 fprintf(stderr, "[settings] menu: controller: reset to the default layout\n");
@@ -1338,9 +1367,11 @@ namespace ui
                         ImGui::TextWrapped(SB_APP_NAME " %s", report::BuildString());
                         // GPL-3.0 section 5(d): the interface shows the
                         // legal notices (NOTICE, THIRD_PARTY_NOTICES.md).
-                        ImGui::TextWrapped("Copyright (C) 2026 project(u) and SpeedBreaker contributors. Free software under the "
-                                           "GPL-3.0-or-later, with no warranty; third-party licenses come with the game. Not affiliated "
-                                           "with Electronic Arts or Valve.");
+                        ImGui::TextWrapped(UI_TR("Copyright (C) 2026 project(u) and SpeedBreaker contributors. Free software under the "
+                                                 "GPL-3.0-or-later, with no warranty; third-party licenses come with the game. Not affiliated "
+                                                 "with Electronic Arts or Valve.",
+                                                 "版权所有 (C) 2026 project(u) 及 SpeedBreaker 贡献者。依据 GPL-3.0-or-later 发布的自由软件，"
+                                                 "不提供任何担保；第三方许可证随游戏附带。与 Electronic Arts 或 Valve 无关。"));
                         ImGui::PopStyleColor();
                         ImGui::PopTextWrapPos();
                         ImGui::Unindent(LabelInset());
@@ -1365,17 +1396,17 @@ namespace ui
             if (o.category == s_category && (Shown(o) || (o.hidden && hiddenCounts) || IsPadOption(o.id)) && !settings::IsDefault(o.id))
                 anyChanged = true;
         ImGui::BeginDisabled(!anyChanged);
-        if (ImGui::Button("Reset page"))
+        if (ImGui::Button(UI_TR("Reset page", "重置本页")))
             ImGui::OpenPopup("reset");
         ImGui::EndDisabled();
         ImGui::SameLine();
-        if (ImGui::Button("Close"))
+        if (ImGui::Button(UI_TR("Close", "关闭")))
             CloseSettings();
 #if SB_QUIT_GAME
         // Last, after Close: Down from the rows lands on the footer's first
         // button, so Quit Game takes a Right more, and then asks.
         ImGui::SameLine();
-        if (ImGui::Button("Quit Game") && s_quit.Choose() == quit::Outcome::Asking)
+        if (ImGui::Button(UI_TR("Quit Game", "退出游戏")) && s_quit.Choose() == quit::Outcome::Asking)
         {
             fprintf(stderr, "[ui] Quit Game: asking\n");
             ImGui::OpenPopup(kQuitPopup);
@@ -1392,7 +1423,8 @@ namespace ui
                 : IsPadOption(s_described)               ? ui::controls::Row::Controller
                                                          : ui::controls::Row::Keyboard;
             const char* legend = s_category == Category::Controls ? ui::controls::Legend(row)
-                                                                 : "D-pad: choose, change   LB RB: page   B: close";
+                                                                 : UI_TR("D-pad: choose, change   LB RB: page   B: close",
+                                                                         "十字键：选择、更改   LB RB：翻页   B：关闭");
             float w = ImGui::CalcTextSize(legend).x;
             ImGui::SetCursorPosX(std::max(ImGui::GetCursorPosX(), ImGui::GetWindowContentRegionMax().x - w));
             ImGui::TextDisabled("%s", legend);
@@ -1402,9 +1434,10 @@ namespace ui
         if (ImGui::BeginPopupModal("reset", nullptr, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoTitleBar))
         {
             popup = true;
-            ImGui::Text("Reset every %s setting to its default?", settings::CategoryName(s_category));
+            ImGui::Text(UI_TR("Reset every %s setting to its default?", "将“%s”中的每一项设置恢复为默认值？"),
+                settings::CategoryName(s_category));
             ImGui::Spacing();
-            if (ImGui::Button("Reset"))
+            if (ImGui::Button(UI_TR("Reset", "重置")))
             {
                 for (const auto& o : settings::Options())
                     if (o.category == s_category && (Shown(o) || IsPadOption(o.id)))
@@ -1423,7 +1456,7 @@ namespace ui
                 ImGui::CloseCurrentPopup();
             }
             ImGui::SameLine();
-            if (ImGui::Button("Cancel") || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false) || ImGui::IsKeyPressed(ImGuiKey_Escape, false))
+            if (ImGui::Button(UI_TR("Cancel", "取消")) || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false) || ImGui::IsKeyPressed(ImGuiKey_Escape, false))
                 ImGui::CloseCurrentPopup();
             ImGui::SetItemDefaultFocus();
             ImGui::EndPopup();

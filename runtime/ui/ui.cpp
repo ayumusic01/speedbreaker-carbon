@@ -2,7 +2,11 @@
 #include <stdafx.h>
 #include "ui.h"
 #include "cursor_idle.h"
+#include "i18n.h"
 #include "theme.h"
+#if SB_UI_CHINESE
+#include "ui_glyphs.inc"
+#endif
 
 #include <hid/input.h>
 #include <hid/wheel.h>       // the settings chord and the menus from a steering wheel
@@ -44,6 +48,41 @@ namespace ui
         // needs its own (OS/2 sCapHeight), or CentredTextTop is off by up to
         // a pixel.
         constexpr float kCapHeight = 1456.0f / 2400.0f;
+
+#if SB_UI_CHINESE
+        // Roboto has no CJK glyphs; find a system font with the simplified
+        // Chinese characters used by the translated menu. No font is bundled:
+        // if none is installed, the built-in Roboto stays the default and the
+        // English fallback strings are still readable.
+        const char* FindCjkFont()
+        {
+            static const char* const candidates[] = {
+#if defined(__APPLE__)
+                "/System/Library/Fonts/Hiragino Sans GB.ttc",
+                "/System/Library/Fonts/PingFang.ttc",
+                "/System/Library/Fonts/STHeiti Medium.ttc",
+                "/System/Library/Fonts/Supplemental/Arial Unicode.ttf",
+#elif defined(_WIN32)
+                "C:/Windows/Fonts/msyh.ttc",
+                "C:/Windows/Fonts/simhei.ttf",
+#else
+                "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+                "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
+                "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+#endif
+            };
+            for (const char* path : candidates)
+            {
+                FILE* f = fopen(path, "rb");
+                if (f)
+                {
+                    fclose(f);
+                    return path;
+                }
+            }
+            return nullptr;
+        }
+#endif
 
         SDL_Window* s_window = nullptr;
         VulkanTarget s_target{};
@@ -687,6 +726,31 @@ namespace ui
         ImFontConfig config;
         config.FontDataOwnedByAtlas = false;
         io.Fonts->AddFontFromMemoryTTF(const_cast<unsigned char*>(kFont), int(sizeof(kFont)), kFontSize, &config);
+#if SB_UI_CHINESE
+        if (const char* cjk = FindCjkFont())
+        {
+            // Common simplified Chinese covers most of the menu, but technical
+            // terms (帧, 扳机, 氮气, 伽马...) fall outside ImGui's 2500-char
+            // list; add every character the translated sources actually use.
+            // Keep the ranges alive: ImFontConfig stores the pointer until Build().
+            static ImVector<ImWchar> s_chineseRanges;
+            ImFontGlyphRangesBuilder builder;
+            builder.AddRanges(io.Fonts->GetGlyphRangesDefault());
+            builder.AddRanges(io.Fonts->GetGlyphRangesChineseSimplifiedCommon());
+            builder.AddText(kUiGlyphChars);
+            builder.BuildRanges(&s_chineseRanges);
+            ImFont* chinese = io.Fonts->AddFontFromFileTTF(cjk, kFontSize, nullptr, s_chineseRanges.Data);
+            if (chinese)
+            {
+                io.FontDefault = chinese;
+                fprintf(stderr, "[ui] Chinese menu font: %s\n", cjk);
+            }
+            else
+                fprintf(stderr, "[ui] couldn't load %s for the Chinese menu; falling back to the embedded font\n", cjk);
+        }
+        else
+            fprintf(stderr, "[ui] no system CJK font found; Chinese menu text may not render\n");
+#endif
         ApplyStyle();
 
         if (!ImGui_ImplSDL3_InitForVulkan(window))
